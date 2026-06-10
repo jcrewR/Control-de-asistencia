@@ -4,7 +4,7 @@ import "./Header.css";
 
 function Header({ active = "" }) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menúAbierto, setMenúAbierto] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -13,41 +13,41 @@ function Header({ active = "" }) {
   }, []);
 
   return (
-    <header className="app-header">
-      <div className="brand">WorkAsis</div>
+    <header className="encabezado-aplicación">
+      <div className="marca">WorkAsis</div>
       {isMobile ? (
         <>
           <button 
-            className={`menu-toggle ${menuOpen ? "open" : ""}`} 
-            onClick={() => setMenuOpen(!menuOpen)}
+            className={`botón-menú ${menúAbierto ? "abierto" : ""}`} 
+            onClick={() => setMenúAbierto(!menúAbierto)}
           >
             ☰
           </button>
-          <nav className={`mobile-menu ${menuOpen ? "show" : ""}`}>
+          <nav className={`menú-móvil ${menúAbierto ? "mostrar" : ""}`}>
             <ul>
-              <li><Link to="/" onClick={() => setMenuOpen(false)}>Inicio</Link></li>
-              <li><Link to="/ControlAsistencia" onClick={() => setMenuOpen(false)}>Asistencia</Link></li>
-              <li><Link to="/Areastrabajo" onClick={() => setMenuOpen(false)}>Áreas</Link></li>
-              <li><Link to="/Nomina" onClick={() => setMenuOpen(false)}>Colaboradores</Link></li>
-              <li><Link to="/Novedades" onClick={() => setMenuOpen(false)}>Gestionar Novedades</Link></li>
-              <li><Link to="/Roles" onClick={() => setMenuOpen(false)}>Administrar Roles</Link></li>
-              <li><Link to="/Reportes" onClick={() => setMenuOpen(false)}>Reportes</Link></li>
-              <li><Link to="/Soporte" onClick={() => setMenuOpen(false)}>Soporte</Link></li>
-              <li><Link to="/login" onClick={() => setMenuOpen(false)}>Cerrar Sesión</Link></li>
+              <li><Link to="/Home" onClick={() => setMenúAbierto(false)}>Inicio</Link></li>
+              <li><Link to="/ControlAsistencia" onClick={() => setMenúAbierto(false)}>Asistencia</Link></li>
+              <li><Link to="/Areastrabajo" onClick={() => setMenúAbierto(false)}>Áreas</Link></li>
+              <li><Link to="/Nomina" onClick={() => setMenúAbierto(false)}>Colaboradores</Link></li>
+              <li><Link to="/Novedades" onClick={() => setMenúAbierto(false)}>Gestionar Novedades</Link></li>
+              <li><Link to="/Roles" onClick={() => setMenúAbierto(false)}>Administrar Roles</Link></li>
+              <li><Link to="/Reportes" onClick={() => setMenúAbierto(false)}>Reportes</Link></li>
+              <li><Link to="/Soporte" onClick={() => setMenúAbierto(false)}>Soporte</Link></li>
+              <li><Link to="/login" onClick={() => setMenúAbierto(false)}>Cerrar Sesión</Link></li>
             </ul>
           </nav>
         </>
       ) : (
         <nav>
-          <ul className="main-nav">
-            <li className={active === "home" ? "active" : ""}><Link to="/">Inicio</Link></li>
-            <li className={active === "asistencia" ? "active" : ""}><Link to="/ControlAsistencia">Asistencia</Link></li>
-            <li className={active === "areas" ? "active" : ""}><Link to="/Areastrabajo">Áreas</Link></li>
-            <li className={active === "nomina" ? "active" : ""}><Link to="/Nomina">Colaboradores</Link></li>
-            <li className={active === "novedades" ? "active" : ""}><Link to="/Novedades">Gestionar Novedades</Link></li>
-            <li className={active === "roles" ? "active" : ""}><Link to="/Roles">Administrar Roles</Link></li>
-            <li className={active === "reportes" ? "active" : ""}><Link to="/Reportes">Reportes</Link></li>
-            <li className={active === "soporte" ? "active" : ""}><Link to="/Soporte">Soporte Tecnico</Link></li>
+          <ul className="navegación-principal">
+            <li className={active === "inicio" ? "activa" : ""}><Link to="/Home">Inicio</Link></li>
+            <li className={active === "asistencia" ? "activa" : ""}><Link to="/ControlAsistencia">Asistencia</Link></li>
+            <li className={active === "areas" ? "activa" : ""}><Link to="/Areastrabajo">Áreas</Link></li>
+            <li className={active === "nomina" ? "activa" : ""}><Link to="/Nomina">Colaboradores</Link></li>
+            <li className={active === "novedades" ? "activa" : ""}><Link to="/Novedades">Gestionar Novedades</Link></li>
+            <li className={active === "roles" ? "activa" : ""}><Link to="/Roles">Administrar Roles</Link></li>
+            <li className={active === "reportes" ? "activa" : ""}><Link to="/Reportes">Reportes</Link></li>
+            <li className={active === "soporte" ? "activa" : ""}><Link to="/Soporte">Soporte Tecnico</Link></li>
             <li><Link to="/login">Cerrar Sesión</Link></li>
           </ul>
         </nav>

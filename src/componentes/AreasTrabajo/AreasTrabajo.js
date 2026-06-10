@@ -3,11 +3,12 @@ import Header from "../Header/Header";
 import "./AreasTrabajo.css";
 
 const colorOptions = [
-  { value: "#f6ad55", label: "Ámbar" },
-  { value: "#63b3ed", label: "Azul" },
-  { value: "#9ae6b4", label: "Verde" },
-  { value: "#f687b3", label: "Rosa" },
-  { value: "#faf089", label: "Mostaza" },
+  { value: "#f1d1ab", label: "Ámbar" },
+  { value: "#a7d5f6", label: "Azul" },
+  { value: "#c1efd1", label: "Verde" },
+  { value: "#edc4d5", label: "Rosa" },
+  { value: "#f1edc4", label: "Mostaza" },
+  { value: "#f1eff5f0", label: "Blanco" },
 ];
 
 function AreasTrabajo() {
@@ -128,29 +129,29 @@ function AreasTrabajo() {
     : areas;
 
   return (
-    <div className="areas-page">
+    <div className="página-áreas">
       <Header active="areas" />
 
-      <main className="areas-container">
-        <div className="areas-header">
-          <h2>Áreas de Trabajo</h2>
+      <main className="contenedor-áreas">
+        <div className="encabezado-áreas">
+          <h2>AREAS DE TRABAJO</h2>
           <div>
-            <button className="btn btn-add" onClick={() => setShowForm(!showForm)}>{showForm ? "Cancelar" : "Agregar área"}</button>
+            <button className="botón botón-agregar" onClick={() => setShowForm(!showForm)}>{showForm ? "Cancelar" : "Agregar área"}</button>
           </div>
         </div>
 
         {showForm && (
-          <form className="area-form" onSubmit={addArea}>
+          <form className="formulario-área" onSubmit={addArea}>
             <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Nombre del área" />
             <input value={description} onChange={e => setDescription(e.target.value)} placeholder="Descripción (opcional)" />
-            <div className="color-picker">
+            <div className="selector-color">
               <span>Color de fondo</span>
-              <div className="color-options">
+              <div className="opciones-color">
                 {colorOptions.map((option) => (
                   <button
                     key={option.value}
                     type="button"
-                    className={"color-option" + (color === option.value ? " selected" : "")}
+                    className={"opción-color" + (color === option.value ? " seleccionada" : "")}
                     style={{ backgroundColor: option.value }}
                     onClick={() => setColor(option.value)}
                   >
@@ -159,43 +160,43 @@ function AreasTrabajo() {
                 ))}
               </div>
             </div>
-            <div className="form-actions">
-              <button type="submit" className="btn btn-save">{editingId ? "Actualizar" : "Guardar"}</button>
-              <button type="button" className="btn btn-cancel" onClick={resetForm}>Cancelar</button>
+            <div className="acciones-formulario">
+              <button type="submit" className="botón botón-guardar">{editingId ? "Actualizar" : "Guardar"}</button>
+              <button type="button" className="botón botón-cancelar" onClick={resetForm}>Cancelar</button>
             </div>
           </form>
         )}
 
-        <div className="search-container">
+        <div className="contenedor-búsqueda">
           <input
             type="text"
-            className="search-bar"
+            className="barra-búsqueda"
             placeholder="Buscar por nombre de área o colaborador..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
 
-        <section className="areas-grid">
-          {areasFiltered.length === 0 && <p className="empty">No hay áreas que coincidan con la búsqueda.</p>}
+        <section className="cuadrícula-áreas">
+          {areasFiltered.length === 0 && <p className="vacío">No hay áreas que coincidan con la búsqueda.</p>}
           {areasFiltered.map(area => {
             const assigned = colaboradores.filter(c => c.areaId === area.id);
             const available = colaboradores.filter(c => c.areaId !== area.id);
             return (
-              <article key={area.id} className="area-card" style={{ backgroundColor: area.color || "#fff" }}>
-                <div className="card-content">
-                  <div className="area-card-header">
+              <article key={area.id} className="tarjeta-área" style={{ backgroundColor: area.color || "#fff" }}>
+                <div className="contenido-tarjeta">
+                  <div className="encabezado-tarjeta-área">
                     <h3>{area.title}</h3>
-                    <button className="btn btn-edit" type="button" onClick={() => editArea(area)}>Editar</button>
+                    <button className="botón botón-editar" type="button" onClick={() => editArea(area)}>Editar</button>
                   </div>
                   <p>{area.description}</p>
                   <p className="meta">Colaboradores asignados: {assigned.length}</p>
                   {assigned.length > 0 && (
-                    <ul className="assigned-list">
+                    <ul className="lista-asignados">
                       {assigned.map(a => (
-                        <li key={a.id} className="assigned-item">
+                        <li key={a.id} className="elemento-asignado">
                           <span>{a.name}</span>
-                          <button type="button" className="btn btn-cancel small" onClick={() => unassignCollaborator(a.id)}>
+                          <button type="button" className="botón botón-cancelar pequeño" onClick={() => unassignCollaborator(a.id)}>
                             Quitar
                           </button>
                         </li>
@@ -203,12 +204,12 @@ function AreasTrabajo() {
                     </ul>
                   )}
                 </div>
-                <div className="card-actions">
+                <div className="acciones-tarjeta">
                   <select onChange={e => { if (e.target.value) assignCollaborator(area.id, e.target.value); e.target.value = ""; }}>
                     <option value="">Asignar colaborador...</option>
                     {available.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
-                  <button className="btn btn-remove" onClick={() => removeArea(area.id)}>Eliminar</button>
+                  <button className="botón botón-eliminar" onClick={() => removeArea(area.id)}>Eliminar</button>
                 </div>
               </article>
             );

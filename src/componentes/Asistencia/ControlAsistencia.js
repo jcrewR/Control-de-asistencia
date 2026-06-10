@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Header from "../Header/Header";
+import Fecha from "../Home/FechaHora";
 import "./ControlAsistencia.css";
 
 function ControlAsistencia() {
@@ -17,6 +18,7 @@ function ControlAsistencia() {
   const [absenceReason, setAbsenceReason] = useState("");
   const [absenceSupport, setAbsenceSupport] = useState(null);
   const [statusMessage, setStatusMessage] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const rawAreas = localStorage.getItem("areas");
@@ -31,12 +33,14 @@ function ControlAsistencia() {
 
   const areasWithCollaborators = areas.map((area) => ({
     ...area,
-    colaboradores: colaboradores.filter((c) => c.areaId === area.id),
+    colaboradores: colaboradores
+      .filter((c) => c.areaId === area.id)
+      .filter((c) => c.name.toLowerCase().includes(searchTerm.toLowerCase())),
   }));
 
-  const unassignedCollaborators = colaboradores.filter(
-    (c) => !areas.some((area) => area.id === c.areaId)
-  );
+  const unassignedCollaborators = colaboradores
+    .filter((c) => !areas.some((area) => area.id === c.areaId))
+    .filter((c) => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
   function showMessage(text) {
     setStatusMessage(text);
@@ -120,10 +124,22 @@ function ControlAsistencia() {
       <main className="asistencia-container">
         <div className="asistencia-header">
           <div>
-            <h2>Control de Asistencia</h2>
+            <h2>CONTROL DE ASISTENCIA</h2>
             <p>Visualiza las áreas y registra entrada, salida o inasistencia de cada colaborador.</p>
-          </div>
+          </div>          
         </div>
+
+        <div className="search-container">
+          <input
+            type="text"
+            className="search-bar"
+            placeholder="Buscar colaborador por nombre..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
+        <Fecha />
 
         {statusMessage && <div className="status-message">{statusMessage}</div>}
 
@@ -151,6 +167,7 @@ function ControlAsistencia() {
                     {area.colaboradores.map((collab) => (
                       <div key={collab.id} className="collaborator-row">
                         <div className="collaborator-info">
+                          {collab.photo && <img src={collab.photo} alt={collab.name} className="collaborator-photo" />}
                           <div className="collaborator-details">
                             <span className="collaborator-id">ID {collab.id}</span>
                             <strong>{collab.name}</strong>
@@ -172,12 +189,14 @@ function ControlAsistencia() {
         )}
 
         {unassignedCollaborators.length > 0 && (
-          <section className="unassigned-section">
-            <h3>Colaboradores sin área asignada</h3>
-            <div className="collaborators-list">
+          <div className= "no-asignados">
+          <h3>Colaboradores sin área asignada</h3>
+          <section className="sin-area">
+            <div className="lista-colaboradores">
               {unassignedCollaborators.map((collab) => (
                 <div key={collab.id} className="collaborator-row">
                   <div className="collaborator-info">
+                    {collab.photo && <img src={collab.photo} alt={collab.name} className="collaborator-photo" />}
                     <div className="collaborator-details">
                       <span className="collaborator-id">ID {collab.id}</span>
                       <strong>{collab.name}</strong>
@@ -193,6 +212,7 @@ function ControlAsistencia() {
               ))}
             </div>
           </section>
+        </div>
         )}
       </main>
 

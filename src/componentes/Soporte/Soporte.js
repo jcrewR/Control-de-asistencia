@@ -4,14 +4,14 @@ import "./Soporte.css";
 
 function Soporte() {
   return (
-    <div className="soporte-page">
+    <div className="página-soporte">
       <Header active="soporte" />
-      <main className="areas-container">
-        <div className="areas-header">
+      <main className="contenedor-áreas">
+        <div className="encabezado-áreas">
           <h2>Soporte técnico</h2>
         </div>
 
-        <section className="soporte-content">
+        <section className="contenido-soporte">
           <p>En esta sección podrás reportar problemas o solicitar ayuda técnica.</p>
         </section>
       </main>

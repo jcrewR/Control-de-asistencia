@@ -1,5 +1,5 @@
-/* Estilos para Header reutilizable */
-.app-header {
+/* Estilos para Encabezado reutilizable */
+.encabezado-aplicación {
   position: fixed;
   top: 0;
   left: 0;
@@ -8,18 +8,18 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 20px;
-  background: linear-gradient(90deg, #2b6cb0, #2c5282);
+  background: linear-gradient(90deg, #467fbc, #2c5282);
   color: #fff;
   z-index: 999;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
 }
 
-.app-header .brand {
+.encabezado-aplicación .marca {
   font-weight: 700;
   font-size: 1.2rem;
 }
 
-.main-nav {
+.navegación-principal {
   list-style: none;
   display: flex;
   gap: 16px;
@@ -27,22 +27,30 @@
   padding: 0;
 }
 
-.main-nav li a {
+.navegación-principal li a {
   color: rgba(255, 255, 255, 0.95);
   text-decoration: none;
   transition: color 0.2s;
 }
 
-.main-nav li a:hover {
-  color: #fff;
+.navegación-principal li a:hover {
+  color: #357ee5;
+  background: rgba(228, 234, 241, 0.845);
+  padding: 4px 8px;
+  border-radius: 20px;
+
 }
 
-.main-nav li.active a {
-  font-weight: 700;
-  text-decoration: underline;
+.navegación-principal li.activa a {
+  font-weight: 400;
+  text-decoration:none;
+  color: #032380;
+  background: rgb(238, 241, 245);
+  padding: 4px 8px;
+  border-radius: 20px
 }
 
-.menu-toggle {
+.botón-menú {
   background: transparent;
   border: 0;
   color: #fff;
@@ -51,53 +59,54 @@
   display: none;
 }
 
-.mobile-menu {
+.menú-móvil {
   display: none;
 }
 
-.mobile-menu.show {
+.menú-móvil.mostrar {
   display: block;
-  background: #fff;
-  color: #1a202c;
+  background: #0888f7;
+  color: #1756d5;
   padding: 12px;
-  border-radius: 6px;
+  border-radius: 20px;
   position: absolute;
-  top: 50px;
+  top: 20px;
   right: 20px;
   left: 20px;
-  max-height: calc(100vh - 80px);
+  max-height: calc(80vh - 80px);
+  max-width: 95vw;
   overflow-y: auto;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 2px 2px 4px 6px rgba(11, 11, 11, 0.659);
   z-index: 100;
 }
 
-.mobile-menu ul {
+.menú-móvil ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.mobile-menu li {
-  padding: 8px 0;
+.menú-móvil li {
+  padding: 5px 0;
 }
 
-.mobile-menu li a {
-  color: #1a202c;
+.menú-móvil li a {
+  color: #1c1d1e;
   text-decoration: none;
   display: block;
 }
 
-.mobile-menu li a:hover {
+.menú-móvil li a:hover {
   font-weight: 700;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .main-nav {
+  .navegación-principal {
     display: none;
   }
 
-  .menu-toggle {
+  .botón-menú {
     display: block;
   }
 }

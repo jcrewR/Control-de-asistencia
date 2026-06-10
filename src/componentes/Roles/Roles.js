@@ -4,14 +4,14 @@ import "./Roles.css";
 
 function Roles() {
   return (
-    <div className="roles-page">
+    <div className="página-roles">
       <Header active="roles" />
-      <main className="areas-container">
-        <div className="areas-header">
+      <main className="contenedor-áreas">
+        <div className="encabezado-áreas">
           <h2>Administrar Roles</h2>
         </div>
 
-        <section className="roles-content">
+        <section className="contenido-roles">
           <p>Esta sección permitirá crear y asignar roles y permisos.</p>
         </section>
       </main>

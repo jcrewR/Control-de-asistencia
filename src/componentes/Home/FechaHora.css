@@ -1,0 +1,10 @@
+.fecha-hora{
+    display:flex;
+    margin:auto;
+    justify-content:center;
+    align-items:center;
+    gap:20px;font-size:1.5rem;
+    color:#063992;
+    font-weight:700;
+    margin-bottom:20px
+}

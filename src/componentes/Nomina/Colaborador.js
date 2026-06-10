@@ -2,7 +2,7 @@ import React from "react";
 
 function ColaboradorForm({ colaborador, areas, onChange, onPhotoChange, onSubmit, onCancel, isEditing }) {
   return (
-    <form className="area-form" onSubmit={onSubmit}>
+    <form className="formulario-área" onSubmit={onSubmit}>
       <input
         value={colaborador.documento}
         onChange={(e) => onChange("documento", e.target.value)}
@@ -14,6 +14,17 @@ function ColaboradorForm({ colaborador, areas, onChange, onPhotoChange, onSubmit
         onChange={(e) => onChange("name", e.target.value)}
         placeholder="Nombre completo"
         required
+      />
+      <input
+        value={colaborador.email || ""}
+        onChange={(e) => onChange("email", e.target.value)}
+        placeholder="Correo electrónico"
+        type="email"
+      />
+      <input
+        value={colaborador.telefono || ""}
+        onChange={(e) => onChange("telefono", e.target.value)}
+        placeholder="Número de teléfono"
       />
       <input
         value={colaborador.role}
@@ -35,17 +46,17 @@ function ColaboradorForm({ colaborador, areas, onChange, onPhotoChange, onSubmit
         ))}
       </select>
 
-      <div className="photo-field">
+      <div className="campo-foto">
         <label htmlFor="photoInput">Foto del colaborador</label>
         <input id="photoInput" type="file" accept="image/*" onChange={onPhotoChange} />
-        {colaborador.photo && <img src={colaborador.photo} alt="Vista previa" className="photo-preview" />}
+        {colaborador.photo && <img src={colaborador.photo} alt="Vista previa" className="vista-previa-foto" />}
       </div>
 
-      <div className="form-actions">
-        <button type="submit" className="btn btn-save">
+      <div className="acciones-formulario">
+        <button type="submit" className="botón botón-guardar">
           {isEditing ? "Actualizar" : "Guardar"}
         </button>
-        <button type="button" className="btn btn-cancel" onClick={onCancel}>
+        <button type="button" className="botón botón-cancelar" onClick={onCancel}>
           Cancelar
         </button>
       </div>

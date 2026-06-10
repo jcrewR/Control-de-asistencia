@@ -1,7 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import './App.css';
 import Login from './componentes/Login/Login.js';
-import Header from './componentes/Header/Header.js';
 import Home from './componentes/Home/Home.js';
 import ControlAsistencia from './componentes/Asistencia/ControlAsistencia.js';
 import AreasTrabajo from './componentes/AreasTrabajo/AreasTrabajo.js';

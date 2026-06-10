@@ -8,12 +8,12 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const navigate = useNavigate(); // 👈 Inicializa el hook
+  const navigate = useNavigate(); // Inicializa el hook
 
   const handleLogin = (e) => {
     e.preventDefault();
 
-    // Por ahora sin validaciones, siempre pasa
+    // Por ahora sin validaciones
     if (!username || !password) {
       setError("Acceso directo sin validación (demo).");
     }
@@ -23,19 +23,19 @@ const Login = () => {
   };
 
   return (
-    <div className="loginContainer">
-      <div className="logocontainer">
-        <img src={logo} alt="Logo" className="logo" />
+    <div className="contenedor-ingreso">
+      <div className="contenedor-logo">
+        <img src={logo} alt="Logo" className="imagen-logo" />
       </div>
       <h2>INICIAR SESIÓN</h2>
 
-      <form onSubmit={handleLogin} className="loginForm">
+      <form onSubmit={handleLogin} className="formulario-ingreso">
         <input
           type="text"
           placeholder="Usuario"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="inputField"
+          className="campo-entrada"
         />
 
         <input
@@ -43,12 +43,12 @@ const Login = () => {
           placeholder="Contraseña"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="inputField"
+          className="campo-entrada"
         />
 
-        {error && <p className="errorMessage">{error}</p>}
+        {error && <p className="mensaje-error">{error}</p>}
 
-        <button type="submit" className="loginButton">
+        <button type="submit" className="boton-ingreso">
           Ingresar
         </button>
       </form>

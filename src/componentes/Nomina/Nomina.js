@@ -159,25 +159,25 @@ function Nomina() {
   );
 
   return (
-    <div className="areas-page">
+    <div className="página-nómina">
       <Header active="nomina" />
 
-      <main className="areas-container">
-        <div className="areas-header">
-          <h2>Colaboradores</h2>
+      <main className="contenedor-áreas">
+        <div className="encabezado-áreas">
+          <h2>COLABORADORES</h2>
           <div>
-            <button className="btn btn-add" onClick={() => (showForm ? resetForm() : setShowForm(true))}>
+            <button className="botón botón-agregar" onClick={() => (showForm ? resetForm() : setShowForm(true))}>
               {showForm ? "Cancelar" : editingId ? "Editar colaborador" : "Agregar colaborador"}
             </button>
           </div>
         </div>
 
         {showForm && (
-          <div className="modal-overlay">
-            <div className="modal-window">
-              <div className="modal-header">
+          <div className="superposición-modal">
+            <div className="ventana-modal">
+              <div className="encabezado-modal">
                 <h3>{editingId ? "Editar colaborador" : "Agregar colaborador"}</h3>
-                <button className="modal-close" onClick={resetForm}>&times;</button>
+                <button className="cerrar-modal" onClick={resetForm}>&times;</button>
               </div>
               <ColaboradorForm
                 colaborador={{ documento, name, role, genero, areaId, photo }}
@@ -192,29 +192,29 @@ function Nomina() {
           </div>
         )}
 
-        <div className="search-container">
+        <div className="contenedor-búsqueda">
           <input
             type="text"
-            className="search-bar"
+            className="barra-búsqueda"
             placeholder="Buscar por nombre o documento..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
 
-        <section className="areas-grid">
-          {colaboradoresFiltrados.length === 0 && <p className="empty">No hay colaboradores registrados.</p>}
+        <section className="cuadrícula-áreas">
+          {colaboradoresFiltrados.length === 0 && <p className="vacío">No hay colaboradores registrados.</p>}
           {colaboradoresFiltrados.map((c) => (
-            <article key={c.id} className="area-card">
-              <div className="avatar-card">
+            <article key={c.id} className="tarjeta-área">
+              <div className="tarjeta-avatar">
                 {c.photo ? (
                   <img src={c.photo} alt={c.name} />
                 ) : (
-                  <div className="avatar-placeholder">{getInitials(c.name)}</div>
+                  <div className="marcador-avatar">{getInitials(c.name)}</div>
                 )}
               </div>
 
-              <div className="card-content">
+              <div className="contenido-tarjeta">
                 <h3>{c.name}</h3>
                 <p className="meta">{c.role}</p>
                 <p className="meta">
@@ -225,11 +225,11 @@ function Nomina() {
                 </p>
               </div>
 
-              <div className="card-actions">
-                <button className="btn btn-edit" onClick={() => handleEditColaborador(c)}>
+              <div className="acciones-tarjeta">
+                <button className="botón botón-editar" onClick={() => handleEditColaborador(c)}>
                   Editar
                 </button>
-                <button className="btn btn-remove" onClick={() => removeColaborador(c.id, c.name)}>
+                <button className="botón botón-eliminar" onClick={() => removeColaborador(c.id, c.name)}>
                   Eliminar
                 </button>
               </div>
@@ -238,16 +238,16 @@ function Nomina() {
         </section>
 
         {deleteModal.visible && (
-          <div className="modal-overlay">
-            <div className="confirm-modal">
-              <div className="modal-header">
+          <div className="superposición-modal">
+            <div className="modal-confirmación">
+              <div className="encabezado-modal">
                 <h3>Eliminar colaborador</h3>
-                <button className="modal-close" onClick={cancelDelete}>&times;</button>
+                <button className="cerrar-modal" onClick={cancelDelete}>&times;</button>
               </div>
               <p>¿Deseas eliminar a <strong>{deleteModal.collaborator.name}</strong>?</p>
-              <div className="modal-actions">
-                <button className="btn btn-cancel" onClick={cancelDelete}>Cancelar</button>
-                <button className="btn btn-remove" onClick={confirmRemove}>Eliminar</button>
+              <div className="acciones-modal">
+                <button className="botón botón-cancelar" onClick={cancelDelete}>Cancelar</button>
+                <button className="botón botón-eliminar" onClick={confirmRemove}>Eliminar</button>
               </div>
             </div>
           </div>
