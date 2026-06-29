@@ -1,10 +1,21 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Header from "../Header/Header";
+import "./Reportes.css";
+
+// Módulos hijos
+import ReportesCrear from "./ReportesCrear";
+import ReportesConsultar from "./ReportesConsultar";
+import ReportesExportar from "./ReportesExportar";
+import ReportesCorrecciones from "./ReportesCorrecciones";
+
+// Helpers
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
-import "./Reportes.css";
 import { saveAs } from "file-saver";
 
+// =========================
+// Helpers de almacenamiento
+// =========================
 function getData(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -22,7 +33,7 @@ function uid() {
   return Date.now() + "-" + Math.random().toString(16).slice(2);
 }
 
-function formatDateTime(iso) {
+export function formatDateTime(iso) {
   try {
     const d = new Date(iso);
     return d.toLocaleString();
@@ -31,8 +42,14 @@ function formatDateTime(iso) {
   }
 }
 
+// =========================
+// Exportación Excel / PDF
+// =========================
 function buildExcelBlob(tableRows, columns, fileName) {
-  const wsData = [columns.map((c) => c.header), ...tableRows.map((r) => columns.map((c) => r[c.key] ?? ""))];
+  const wsData = [
+    columns.map((c) => c.header),
+    ...tableRows.map((r) => columns.map((c) => r[c.key] ?? "")),
+  ];
   const ws = XLSX.utils.aoa_to_sheet(wsData);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Reporte");
@@ -78,30 +95,47 @@ function buildPdfPrint(title, columns, rows) {
   return doc;
 }
 
+// =========================
+// Componente principal
+// =========================
 function Reportes() {
+  // Usuario actual (para permisos)
+  const usuario = JSON.parse(localStorage.getItem("usuarioActual")) || null;
+
+  // Datos base
   const [areas, setAreas] = useState(() => getData("areas", []));
   const [colaboradores, setColaboradores] = useState(() => getData("colaboradores", []));
   const [attendanceLog, setAttendanceLog] = useState(() => getData("attendanceLog", []));
   const [novedades, setNovedades] = useState(() => getData("novedades", []));
-
-  const [tipoReporte, setTipoReporte] = useState("novedades"); // novedades | asistencia
-  const [areaId, setAreaId] = useState("");
-  const [colaboradorId, setColaboradorId] = useState("");
-
-  const [query, setQuery] = useState(""); // búsqueda rápida por área/colaborador
-
-  const [reporteSeleccionadoId, setReporteSeleccionadoId] = useState(null);
-
   const [reportes, setReportes] = useState(() => getData("reportes", []));
 
-  useEffect(() => {
-    setAreas(getData("areas", []));
-    setColaboradores(getData("colaboradores", []));
-    setAttendanceLog(getData("attendanceLog", []));
-    setNovedades(getData("novedades", []));
-    setReportes(getData("reportes", []));
-  }, []);
+  // pestaña activa
+  const [tab, setTab] = useState("crear");
 
+  // filtros creación
+  const [tipoReporte, setTipoReporte] = useState("novedades");
+  const [areaId, setAreaId] = useState("");
+  const [colaboradorId, setColaboradorId] = useState("");
+  const [fechaDesde, setFechaDesde] = useState("");
+  const [fechaHasta, setFechaHasta] = useState("");
+
+  // filtros consulta
+  const [query, setQuery] = useState("");
+  const [fechaFiltroModo, setFechaFiltroModo] = useState("todos");
+  const [fechaExacta, setFechaExacta] = useState("");
+
+  // reporte seleccionado
+  const [reporteSeleccionadoId, setReporteSeleccionadoId] = useState(null);
+
+  // correcciones
+  const [fechaCorreccion, setFechaCorreccion] = useState("");
+  const [correccionAreaId, setCorreccionAreaId] = useState("");
+  const [correccionColaboradorId, setCorreccionColaboradorId] = useState("");
+  const [registroEditando, setRegistroEditando] = useState(null);
+
+  // =========================
+  // Memos
+  // =========================
   const areaById = useMemo(() => {
     const map = new Map();
     areas.forEach((a) => map.set(String(a.id), a));
@@ -115,25 +149,38 @@ function Reportes() {
   }, [colaboradores]);
 
   const colaboradorOptions = useMemo(() => {
-    const list = colaboradores;
-    if (!areaId) return list;
-    return list.filter((c) => String(c.areaId ?? "") === String(areaId));
+    if (!areaId) return colaboradores;
+    return colaboradores.filter((c) => String(c.areaId ?? "") === String(areaId));
   }, [colaboradores, areaId]);
 
   // =========================
-  // Generación de snapshot
+  // Construcción de datos para reporte
   // =========================
   const construirFiltradoDatos = () => {
     const filtroArea = areaId ? String(areaId) : null;
     const filtroCol = colaboradorId ? String(colaboradorId) : null;
 
+    const filtrarPorRangoFechas = (iso) => {
+      if (!fechaDesde && !fechaHasta) return true;
+      const d = new Date(iso);
+      if (fechaDesde) {
+        const dDesde = new Date(fechaDesde);
+        if (d < dDesde) return false;
+      }
+      if (fechaHasta) {
+        const dHasta = new Date(fechaHasta);
+        if (d > dHasta) return false;
+      }
+      return true;
+    };
+
     // Asistencia
     if (tipoReporte === "asistencia") {
-      // filtroÁrea/filtroCol ya existen en el cierre superior (filtroArea/filtroCol)
       const filas = attendanceLog
         .filter((e) => {
           if (filtroArea && String(e.areaId ?? "") !== filtroArea) return false;
           if (filtroCol && String(e.collaboratorId ?? "") !== filtroCol) return false;
+          if (!filtrarPorRangoFechas(e.timestamp)) return false;
           return true;
         })
         .map((e) => ({
@@ -165,6 +212,10 @@ function Reportes() {
           const aId = col?.areaId ?? null;
           if (String(aId ?? "") !== filtroArea) return false;
         }
+        if (n.fechaRegistro || n.fechaRegistroISO || n.createdAt) {
+          const iso = n.fechaRegistro || n.fechaRegistroISO || n.createdAt;
+          if (!filtrarPorRangoFechas(iso)) return false;
+        }
         return true;
       })
       .map((n) => {
@@ -193,14 +244,22 @@ function Reportes() {
     };
   };
 
+  // =========================
+  // Crear reporte
+  // =========================
   const crearReporte = () => {
     const { columns, filas } = construirFiltradoDatos();
 
     const nombreArea = areaId ? areaById.get(String(areaId))?.title || "" : "Todas las áreas";
     const nombreCol = colaboradorId ? colaboradorById.get(String(colaboradorId))?.name || "" : "Todos los colaboradores";
 
+    const tituloBase = tipoReporte === "novedades" ? "Novedades" : "Asistencia";
+    const rangoFechas =
+      fechaDesde || fechaHasta
+        ? ` | ${fechaDesde || "?"} → ${fechaHasta || "?"}`
+        : "";
 
-    const titulo = `${tipoReporte === "novedades" ? "Novedades" : "Asistencia"} | ${nombreArea} | ${nombreCol}`;
+    const titulo = `${tituloBase} | ${nombreArea} | ${nombreCol}${rangoFechas}`;
 
     const nuevo = {
       id: uid(),
@@ -209,6 +268,8 @@ function Reportes() {
       filtros: {
         areaId: areaId || null,
         colaboradorId: colaboradorId || null,
+        fechaDesde: fechaDesde || null,
+        fechaHasta: fechaHasta || null,
       },
       createdAt: new Date().toISOString(),
       snapshot: {
@@ -221,14 +282,7 @@ function Reportes() {
     setReportes(next);
     setData("reportes", next);
     setReporteSeleccionadoId(nuevo.id);
-  };
-
-  const eliminarReporte = (id) => {
-    if (!window.confirm("¿Eliminar este reporte?")) return;
-    const next = reportes.filter((r) => r.id !== id);
-    setReportes(next);
-    setData("reportes", next);
-    if (reporteSeleccionadoId === id) setReporteSeleccionadoId(null);
+    setTab("consultar");
   };
 
   // =========================
@@ -236,41 +290,153 @@ function Reportes() {
   // =========================
   const reportesFiltrados = useMemo(() => {
     const q = query.trim().toLowerCase();
+
     return reportes.filter((r) => {
-      if (areaId && r.filtros?.areaId && String(r.filtros.areaId) !== String(areaId)) return false;
-      if (colaboradorId && r.filtros?.colaboradorId && String(r.filtros.colaboradorId) !== String(colaboradorId)) return false;
+      // tipo
       if (tipoReporte && r.tipo !== tipoReporte) return false;
 
+      // área
+      if (areaId && r.filtros?.areaId && String(r.filtros.areaId) !== String(areaId)) return false;
+
+      // colaborador
+      if (colaboradorId && r.filtros?.colaboradorId && String(r.filtros.colaboradorId) !== String(colaboradorId)) return false;
+
+      // filtro de fecha
+      if (fechaFiltroModo === "dia" && fechaExacta) {
+        const d = new Date(r.createdAt).toISOString().slice(0, 10);
+        if (d !== fechaExacta) return false;
+      }
+
+      if (fechaFiltroModo === "rango") {
+        if (fechaDesde) {
+          const d = new Date(r.createdAt);
+          const dDesde = new Date(fechaDesde);
+          if (d < dDesde) return false;
+        }
+        if (fechaHasta) {
+          const d = new Date(r.createdAt);
+          const dHasta = new Date(fechaHasta);
+          if (d > dHasta) return false;
+        }
+      }
+
+      // texto
       if (!q) return true;
-      const texto = `${r.titulo} ${areaById.get(String(r.filtros?.areaId ?? ""))?.title || ""} ${colaboradorById.get(String(r.filtros?.colaboradorId ?? ""))?.name || ""}`.toLowerCase();
+      const texto = `${r.titulo}`.toLowerCase();
       return texto.includes(q);
     });
-  }, [reportes, query, areaId, colaboraboradorId, tipoReporte, areaById, colaboradorById]);
+  }, [
+    reportes,
+    query,
+    areaId,
+    colaboradorId,
+    tipoReporte,
+    fechaFiltroModo,
+    fechaExacta,
+    fechaDesde,
+    fechaHasta,
+  ]);
 
   const reporteSeleccionado = useMemo(() => {
     return reportes.find((r) => r.id === reporteSeleccionadoId) || null;
   }, [reportes, reporteSeleccionadoId]);
 
+  // =========================
+  // Exportar
+  // =========================
   const exportarPdf = () => {
-    if (!reporteSeleccionado) {
-      alert("Selecciona un reporte para exportar.");
-      return;
-    }
+    if (!reporteSeleccionado) return alert("Selecciona un reporte.");
     const { columns, filas } = reporteSeleccionado.snapshot;
     const doc = buildPdfPrint(reporteSeleccionado.titulo, columns, filas);
     doc.save(`${reporteSeleccionado.titulo}.pdf`.replace(/[/\\?%*:|"<>]/g, "-"));
   };
 
   const exportarExcel = () => {
-    if (!reporteSeleccionado) {
-      alert("Selecciona un reporte para exportar.");
-      return;
-    }
+    if (!reporteSeleccionado) return alert("Selecciona un reporte.");
     const { columns, filas } = reporteSeleccionado.snapshot;
     const fileName = `${reporteSeleccionado.titulo}.xlsx`.replace(/[/\\?%*:|"<>]/g, "-");
     buildExcelBlob(filas, columns, fileName);
   };
 
+  // =========================
+  // Correcciones
+  // =========================
+  const registrosCorreccion = useMemo(() => {
+    return attendanceLog.filter((e) => {
+      if (fechaCorreccion) {
+        const d = new Date(e.timestamp);
+        const dFiltro = new Date(fechaCorreccion);
+        if (
+          d.getFullYear() !== dFiltro.getFullYear() ||
+          d.getMonth() !== dFiltro.getMonth() ||
+          d.getDate() !== dFiltro.getDate()
+        ) {
+          return false;
+        }
+      }
+      if (correccionAreaId && String(e.areaId ?? "") !== String(correccionAreaId)) return false;
+      if (correccionColaboradorId && String(e.collaboratorId ?? "") !== String(correccionColaboradorId)) return false;
+      return true;
+    });
+  }, [attendanceLog, fechaCorreccion, correccionAreaId, correccionColaboradorId]);
+
+  const abrirEdicionRegistro = (registro) => {
+    setRegistroEditando({
+      ...registro,
+      fechaLocal: new Date(registro.timestamp).toISOString().slice(0, 10),
+      horaLocal: new Date(registro.timestamp).toTimeString().slice(0, 5),
+    });
+  };
+
+  const guardarEdicionRegistro = () => {
+    if (!registroEditando) return;
+
+    const { id, fechaLocal, horaLocal, type, reason } = registroEditando;
+
+    const nuevaFechaHoraISO = (() => {
+      try {
+        const [year, month, day] = fechaLocal.split("-");
+        const [hour, minute] = horaLocal.split(":");
+        const d = new Date();
+        d.setFullYear(Number(year));
+        d.setMonth(Number(month) - 1);
+        d.setDate(Number(day));
+        d.setHours(Number(hour));
+        d.setMinutes(Number(minute));
+        d.setSeconds(0);
+        d.setMilliseconds(0);
+        return d.toISOString();
+      } catch {
+        return registroEditando.timestamp;
+      }
+    })();
+
+    const next = attendanceLog.map((e) => {
+      if (e.id !== id) return e;
+      return {
+        ...e,
+        type,
+        reason: reason || null,
+        timestamp: nuevaFechaHoraISO,
+      };
+    });
+
+    setAttendanceLog(next);
+    setData("attendanceLog", next);
+    setRegistroEditando(null);
+    alert("Registro actualizado correctamente.");
+  };
+
+  const eliminarRegistroAsistencia = (id) => {
+    if (!window.confirm("¿Eliminar este registro de asistencia?")) return;
+    const next = attendanceLog.filter((e) => e.id !== id);
+    setAttendanceLog(next);
+    setData("attendanceLog", next);
+  };
+
+  // =========================
+  // Render
+  // =========================
   return (
     <div className="página-reportes">
       <Header active="reportes" />
@@ -280,140 +446,116 @@ function Reportes() {
           <h2>GESTIÓN / CONSULTA / REVISIÓN DE REPORTES</h2>
         </div>
 
+        {/* PESTAÑAS */}
+        <div className="tabs-reportes">
+          <button className={tab === "crear" ? "active" : ""} onClick={() => setTab("crear")}>
+            Crear reporte
+          </button>
+          <button className={tab === "consultar" ? "active" : ""} onClick={() => setTab("consultar")}>
+            Consultar reportes
+          </button>
+          <button className={tab === "exportar" ? "active" : ""} onClick={() => setTab("exportar")}>
+            Exportar
+          </button>
+          <button className={tab === "correcciones" ? "active" : ""} onClick={() => setTab("correcciones")}>
+            Correcciones de asistencia
+          </button>
+        </div>
+
         <div className="contenedor-reportes">
-          <div className="barra-filtros">
-            <label>
-              Tipo de reporte
-              <select value={tipoReporte} onChange={(e) => setTipoReporte(e.target.value)}>
-                <option value="novedades">Novedades</option>
-                <option value="asistencia">Asistencia (Entradas/Salidas)</option>
-              </select>
-            </label>
 
-            <label>
-              Área (opcional)
-              <select value={areaId} onChange={(e) => {
-                setAreaId(e.target.value);
-                setColaboradorId("");
-              }}>
-                <option value="">Todas</option>
-                {areas.map((a) => (
-                  <option key={a.id} value={String(a.id)}>{a.title}</option>
-                ))}
-              </select>
-            </label>
+          {/* ============================
+              CREAR REPORTE
+          ============================ */}
+          {tab === "crear" && (
+            <ReportesCrear
+              tipoReporte={tipoReporte}
+              setTipoReporte={setTipoReporte}
+              areaId={areaId}
+              setAreaId={setAreaId}
+              colaboradorId={colaboradorId}
+              setColaboradorId={setColaboradorId}
+              fechaDesde={fechaDesde}
+              setFechaDesde={setFechaDesde}
+              fechaHasta={fechaHasta}
+              setFechaHasta={setFechaHasta}
+              areas={areas}
+              colaboradores={colaboradores}
+              colaboradorOptions={colaboradorOptions}
+              crearReporte={crearReporte}
+            />
+          )}
 
-            <label>
-              Colaborador (opcional)
-              <select value={colaboradorId} onChange={(e) => setColaboradorId(e.target.value)}>
-                <option value="">Todos</option>
-                {colaboradorOptions.map((c) => (
-                  <option key={c.id} value={String(c.id)}>{c.name}</option>
-                ))}
-              </select>
-            </label>
+          {/* ============================
+              CONSULTAR REPORTES
+          ============================ */}
+          {tab === "consultar" && (
+            <ReportesConsultar
+              query={query}
+              setQuery={setQuery}
+              areaId={areaId}
+              setAreaId={setAreaId}
+              colaboradorId={colaboradorId}
+              setColaboradorId={setColaboradorId}
+              tipoReporte={tipoReporte}
+              setTipoReporte={setTipoReporte}
+              fechaFiltroModo={fechaFiltroModo}
+              setFechaFiltroModo={setFechaFiltroModo}
+              fechaExacta={fechaExacta}
+              setFechaExacta={setFechaExacta}
+              fechaDesde={fechaDesde}
+              setFechaDesde={setFechaDesde}
+              fechaHasta={fechaHasta}
+              setFechaHasta={setFechaHasta}
+              areas={areas}
+              colaboradores={colaboradores}
+              reportesFiltrados={reportesFiltrados}
+              reporteSeleccionado={reporteSeleccionado}
+              setReporteSeleccionadoId={setReporteSeleccionadoId}
+             // eliminarReporte={eliminarReporte}
+            />
+          )}
 
-            <label className="controles-mini">
-              Búsqueda (por título)
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ej: Recepción / Juan / pendientes..." />
-            </label>
-          </div>
+          {/* ============================
+              EXPORTAR
+          ============================ */}
+          {tab === "exportar" && (
+            <ReportesExportar
+              reporteSeleccionado={reporteSeleccionado}
+              exportarPdf={exportarPdf}
+              exportarExcel={exportarExcel}
+              setReportes={setReportes}
+              setReporteSeleccionadoId={setReporteSeleccionadoId}
+            />
+          )}
 
-          <div className="acciones-reportes">
-            <button className="botón-generar" onClick={crearReporte}>
-              Generar reporte (guardar)
-            </button>
-
-            <button className="botón-exportar" onClick={exportarPdf}>
-              Exportar PDF
-            </button>
-
-            <button className="botón-exportar" onClick={exportarExcel}>
-              Exportar Excel
-            </button>
-
-            <button className="botón-eliminar" onClick={() => {
-              if (!window.confirm("¿Eliminar TODOS los reportes guardados?")) return;
-              localStorage.removeItem("reportes");
-              setReportes([]);
-              setReporteSeleccionadoId(null);
-            }}>
-              Borrar reportes
-            </button>
-          </div>
-
-          {/* Lista de reportes (muestra si hay >1) */}
-          <section className="lista-reportes">
-            {reportesFiltrados.length === 0 ? (
-              <p className="vacio">No hay reportes creados que coincidan con la búsqueda.</p>
-            ) : (
-              reportesFiltrados.map((r) => {
-                const esSel = String(r.id) === String(reporteSeleccionadoId);
-                return (
-                  <div key={r.id} className="tarjeta-reporte">
-                    <div style={{ flex: 1 }}>
-                      <h3>{r.titulo}</h3>
-                      <p><strong>Fecha:</strong> {formatDateTime(r.createdAt)}</p>
-                      <p><strong>Filas:</strong> {r.snapshot?.filas?.length ?? 0}</p>
-                      <p><strong>Tipo:</strong> {r.tipo}</p>
-                    </div>
-                    <div className="acciones-reportes" style={{ justifyContent: "flex-end", alignItems: "flex-start" }}>
-                      <button
-                        className="botón-seleccionar"
-                        onClick={() => setReporteSeleccionadoId(r.id)}
-                        style={{ opacity: esSel ? 1 : 0.95, border: esSel ? "2px solid #000000" : "2px solid transparent" }}
-                      >
-                        {esSel ? "Seleccionado" : "Seleccionar"}
-                      </button>
-                      <button className="botón-eliminar" onClick={() => eliminarReporte(r.id)}>
-                        Eliminar
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </section>
-
-          {/* Detalle del reporte seleccionado */}
-          {reporteSeleccionado && (
-            <section className="detalle-reporte">
-              <h2>Detalle del reporte</h2>
-              <p><strong>Título:</strong> {reporteSeleccionado.titulo}</p>
-              <p><strong>Creado:</strong> {formatDateTime(reporteSeleccionado.createdAt)}</p>
-
-              {reporteSeleccionado.snapshot?.filas?.length ? (
-                <table className="tabla-reportes">
-                  <thead>
-                    <tr>
-                      {reporteSeleccionado.snapshot.columns.map((c) => (
-                        <th key={c.key}>{c.header}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reporteSeleccionado.snapshot.filas.slice(0, 30).map((row, idx) => (
-                      <tr key={idx}>
-                        {reporteSeleccionado.snapshot.columns.map((c) => (
-                          <td key={c.key}>{String(row[c.key] ?? "")}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="vacio">El reporte seleccionado no tiene filas para mostrar.</p>
-              )}
-              {reporteSeleccionado.snapshot?.filas?.length > 30 && (
-                <p className="vacio">Mostrando 30 de {reporteSeleccionado.snapshot.filas.length} filas.</p>
-              )}
-            </section>
+          {/* ============================
+              CORRECCIONES
+          ============================ */}
+          {tab === "correcciones" && (
+            <ReportesCorrecciones
+              usuario={usuario}
+              fechaCorreccion={fechaCorreccion}
+              setFechaCorreccion={setFechaCorreccion}
+              correccionAreaId={correccionAreaId}
+              setCorreccionAreaId={setCorreccionAreaId}
+              correccionColaboradorId={correccionColaboradorId}
+              setCorreccionColaboradorId={setCorreccionColaboradorId}
+              areas={areas}
+              colaboradores={colaboradores}
+              registrosCorreccion={registrosCorreccion}
+              abrirEdicionRegistro={abrirEdicionRegistro}
+              eliminarRegistroAsistencia={eliminarRegistroAsistencia}
+              registroEditando={registroEditando}
+              setRegistroEditando={setRegistroEditando}
+              guardarEdicionRegistro={guardarEdicionRegistro}
+            />
           )}
         </div>
       </main>
     </div>
-  );
+    );
 }
 
-export default Reportes;
 
+export default Reportes;

@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Header from "../Header/Header";
+import FechaHora from "../Home/FechaHora";
+import Footer from "../Header/Footer";
 import "./Home.css";
 
 function Home() {
@@ -14,7 +16,7 @@ function Home() {
           <h2>Panel de control</h2>
           <p>Accesos rápidos a las funciones principales del sistema.</p>
         </section>
-
+          <FechaHora/>
         <section className="menu-principal">
           <Link to="/ControlAsistencia" className="tarjeta-menú">
             <h3>Registrar Asistencia</h3>
@@ -27,30 +29,17 @@ function Home() {
           </Link>
 
           <Link to="/Nomina" className="tarjeta-menú">
-            <h3>Colaboradores</h3>
+            <h3>Supervisor</h3>
             <p>Registrar y actualizar perfiles</p>
-          </Link>
-
-          <Link to="/AreasTrabajo" className="tarjeta-menú">
-            <h3>Áreas de trabajo</h3>
-            <p>Asignar y organizar equipos</p>
           </Link>
 
           <Link to="/Reportes" className="tarjeta-menú">
             <h3>Reportes</h3>
             <p>Exportar en PDF/Excel</p>
           </Link>
-
-          <Link to="/Roles" className="tarjeta-menú">
-            <h3>Administrar roles</h3>
-            <p>Permisos y perfiles</p>
-          </Link>
         </section>
       </main>
-
-      <footer className="pie-de-página-inicio">
-        <p>© 2026 WorkAsis - Todos los derechos reservados</p>
-      </footer>
+      <Footer/>
     </div>
   );
 }

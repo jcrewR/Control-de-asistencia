@@ -3,17 +3,16 @@ body {
   margin: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  background-color: #c6c9d1;
+  justify-content: center;  
 }
 
 .contenedor-ingreso {
   width: min(420px, 90%);
   margin: auto;
   padding: 20px 18px;
-  background: #ffffff;
+  background: rgba(247, 247, 248, 0.452);
   border-radius: 18px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
 
 .contenedor-ingreso h2 {
@@ -36,11 +35,12 @@ body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
 }
 
 .campo-entrada {
   width: 80%;
+  height: 10px;
   padding: 14px 16px;
   border: 1px solid #c6c9d1;
   border-radius: 12px;
@@ -117,4 +117,32 @@ body {
   .imagen-logo {
     width: 35%;
   }
+}
+
+.enlace-olvido,
+.enlace-registro {
+  color: #12161b;
+  font-size: 0.8rem;
+  text-decoration: none;
+  margin-top: 6px;
+  display: inline-block;
+  transition: 0.25s ease;
+}
+
+.enlace-olvido:hover,
+.enlace-registro:hover {
+  color: #0c1f44;
+  text-decoration: underline;
+}
+
+.recordar{
+  display: flex;
+  align-items: center;
+  font-size: 0.7rem;
+  text-decoration: none;
+  margin-top: 6px;
+  align-items: center;  
+}
+.recordar input[type="checkbox"]{
+  width: auto;
 }

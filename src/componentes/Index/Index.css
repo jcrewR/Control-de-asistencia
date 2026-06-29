@@ -1,0 +1,51 @@
+/*estilos generales*/
+:root {
+  /* Colores principales */
+  --color-primario: #3b82f6;
+  --color-primario-oscuro: #1e40af;
+
+  /* Colores secundarios */
+  --color-secundario: #10b981;
+  --color-secundario-oscuro: #047857;
+
+  /* Fondo y texto */
+  --color-tarjeta:rgba(178, 178, 168, 0.5);
+  --color-fondo: rgba(247, 247, 248, 0.452);
+  --color-texto: #1f2937;
+  --color-titulos:  #013467;
+
+
+
+  /* Sombras */
+  --sombra-azul: 0 10px 20px rgba(2, 14, 248, 0.5);
+  --sombra-oscura: 0 18px 40px rgba(0, 0, 0, 0.5);;
+
+  /* Degradados */
+  --degradado-header: linear-gradient(90deg, #2b6cb0, #2c5282);
+}
+
+body{margin: 0;padding: 0;font-family: 'narrow', sans-serif;background-color: #c0c1c3;}
+.navegación-principal{display:flex;flex-direction: column;align-items: center;gap: 20px;max-width: 600px;margin-top: 20px;}
+.titulo-logo{display: flex;align-items: center;gap: 10px;}
+.logo{width: 150px;height: 150px;margin-right: 10px}
+h1,h2{font-size: 24px;color:var(--color-titulos);font-family:'narrow', sans-serif;text-shadow: var(--sombra-azul);}
+.index-contenerdor{display: flex;padding: 20px}
+.workasis{margin-top:40px;justify-content: center;width: 95vw;display:grid;grid-template-columns:repeat(3, 1fr);gap: 15px}
+
+.descripcion{
+  background: #78a5d1;
+  backdrop-filter: blur(5px);
+  padding: 15px;
+  border-radius: 8px;
+  width: 80%;
+  box-shadow: 2px 2px 7px rgba(0,0,0,0.4);
+  height: auto;
+}
+
+.descripcion:hover{
+  background-color: #82a5de;
+  transform: scale(1.1);
+}
+
+p{margin: 0;font-size: 16px;color: #0f0f0f;}
+

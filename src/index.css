@@ -1,3 +1,28 @@
+/* Estilos globales */
+:root {
+  /* Colores principales */
+  --color-primario: #3b82f6;
+  --color-primario-oscuro: #1e40af;
+
+  /* Colores secundarios */
+  --color-secundario: #10b981;
+  --color-secundario-oscuro: #047857;
+
+  /* Fondo y texto */
+  --color-fondo: rgba(247, 247, 248, 0.452);
+  --color-texto: #1f2937;
+  --color-titulos:  #013467;
+
+
+
+  /* Sombras */
+  --sombra-azul: 0 3px 8px rgba(2, 14, 248, 0.5);
+  --sombra-oscura: 0 18px 40px rgba(0, 0, 0, 0.5);;
+
+  /* Degradados */
+  --gradiente-primario: linear-gradient(135deg, #3b82f6, #1e40af);
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',

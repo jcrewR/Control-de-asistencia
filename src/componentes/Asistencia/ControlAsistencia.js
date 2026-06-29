@@ -14,12 +14,19 @@ function ControlAsistencia() {
       return [];
     }
   });
+
   const [absenceModal, setAbsenceModal] = useState({ visible: false, collaborator: null });
   const [absenceReason, setAbsenceReason] = useState("");
   const [absenceSupport, setAbsenceSupport] = useState(null);
   const [statusMessage, setStatusMessage] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
+  // 👉 pestaña activa
+  const [tab, setTab] = useState("entradas");
+
+  // ============================
+  // CARGAR ÁREAS Y COLABORADORES
+  // ============================
   useEffect(() => {
     const rawAreas = localStorage.getItem("areas");
     const rawColabs = localStorage.getItem("colaboradores");
@@ -27,26 +34,47 @@ function ControlAsistencia() {
     setColaboradores(rawColabs ? JSON.parse(rawColabs) : []);
   }, []);
 
+  // ============================
+  // GUARDAR LOG EN LOCALSTORAGE
+  // ============================
   useEffect(() => {
     localStorage.setItem("attendanceLog", JSON.stringify(attendanceLog));
   }, [attendanceLog]);
 
-  const areasWithCollaborators = areas.map((area) => ({
-    ...area,
-    colaboradores: colaboradores
-      .filter((c) => c.areaId === area.id)
-      .filter((c) => c.name.toLowerCase().includes(searchTerm.toLowerCase())),
-  }));
+  // ============================
+  // FILTROS DEL DÍA
+  // ============================
+  const entradasHoy = attendanceLog.filter(e => e.type === "Entrada");
+  const salidasHoy = attendanceLog.filter(e => e.type === "Salida");
+  const inasistenciasHoy = attendanceLog.filter(e => e.type === "inasistencia");
 
-  const unassignedCollaborators = colaboradores
-    .filter((c) => !areas.some((area) => area.id === c.areaId))
-    .filter((c) => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  // ============================
+  // CLASIFICACIÓN DE COLABORADORES
+  // ============================
+  const colaboradoresEntradaPendiente = colaboradores
+    .filter(c => !entradasHoy.some(e => e.collaboratorId === c.id))
+    .filter(c => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
+  const colaboradoresSalidaPendiente = colaboradores
+    .filter(c => entradasHoy.some(e => e.collaboratorId === c.id))
+    .filter(c => !salidasHoy.some(e => e.collaboratorId === c.id))
+    .filter(c => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  const colaboradoresInasistentes = colaboradores
+    .filter(c => inasistenciasHoy.some(e => e.collaboratorId === c.id))
+    .filter(c => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  // ============================
+  // MENSAJES
+  // ============================
   function showMessage(text) {
     setStatusMessage(text);
     setTimeout(() => setStatusMessage(""), 3000);
   }
 
+  // ============================
+  // REGISTRO DE ASISTENCIA
+  // ============================
   function handleAttendance(collab, type) {
     const event = {
       id: Date.now(),
@@ -59,10 +87,13 @@ function ControlAsistencia() {
       supportName: null,
     };
 
-    setAttendanceLog((prev) => [event, ...prev]);
+    setAttendanceLog(prev => [event, ...prev]);
     showMessage(`${type} registrada para ${collab.name}`);
   }
 
+  // ============================
+  // MODAL DE INASISTENCIA
+  // ============================
   function handleOpenAbsence(collab) {
     setAbsenceModal({ visible: true, collaborator: collab });
     setAbsenceReason("");
@@ -97,6 +128,7 @@ function ControlAsistencia() {
     }
 
     const collab = absenceModal.collaborator;
+
     const absenceEvent = {
       id: Date.now(),
       collaboratorId: collab.id,
@@ -108,7 +140,7 @@ function ControlAsistencia() {
       supportName: absenceSupport.name,
     };
 
-    setAttendanceLog((prev) => [absenceEvent, ...prev]);
+    setAttendanceLog(prev => [absenceEvent, ...prev]);
     setAbsenceModal({ visible: false, collaborator: null });
     showMessage(`Inasistencia registrada para ${collab.name}`);
   }
@@ -117,130 +149,183 @@ function ControlAsistencia() {
     setAbsenceModal({ visible: false, collaborator: null });
   }
 
+  // ============================
+  // RENDER
+  // ============================
   return (
     <div className="asistencia-page">
       <Header active="asistencia" />
 
       <main className="asistencia-container">
+
+        {/* TÍTULO */}
         <div className="asistencia-header">
-          <div>
-            <h2>CONTROL DE ASISTENCIA</h2>
-            <p>Visualiza las áreas y registra entrada, salida o inasistencia de cada colaborador.</p>
-          </div>          
+          <h2>CONTROL DE ASISTENCIA</h2>
+          <p>Registra entradas, salidas e inasistencias de forma organizada.</p>
         </div>
 
+        {/* BUSCADOR */}
         <div className="search-container">
           <input
             type="text"
-            className="search-bar"
-            placeholder="Buscar colaborador por nombre..."
+            className="input-busqueda"
+            placeholder="Buscar colaborador..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
+        </div>
+
+        {/* PESTAÑAS */}
+        <div className="tabs-asistencia">
+          <button className={tab === "entradas" ? "active" : ""} onClick={() => setTab("entradas")}>
+            Entradas
+          </button>
+          <button className={tab === "salidas" ? "active" : ""} onClick={() => setTab("salidas")}>
+            Salidas
+          </button>
+          <button className={tab === "inasistencias" ? "active" : ""} onClick={() => setTab("inasistencias")}>
+            Inasistencias
+          </button>
         </div>
 
         <Fecha />
 
         {statusMessage && <div className="status-message">{statusMessage}</div>}
 
-        {areasWithCollaborators.length === 0 ? (
-          <div className="empty-state">
-            <p>No hay áreas registradas todavía.</p>
-            <p>Agrega áreas primero en el módulo de Áreas de Trabajo.</p>
-          </div>
-        ) : (
-          <section className="asistencia-grid">
-            {areasWithCollaborators.map((area) => (
-              <article key={area.id} className="area-card">
-                <div className="area-card-header">
-                  <div>
-                    <h3>{area.title}</h3>
-                    <p>{area.description || "Sin descripción"}</p>
-                  </div>
-                  <span className="area-count">{area.colaboradores.length} colaboradores</span>
-                </div>
+        {/* ============================
+            SECCIÓN 1: ENTRADAS
+        ============================ */}
+        {tab === "entradas" && (
+          <section className="asistencia-section">
+            <h3>Registrar Entradas</h3>
 
-                {area.colaboradores.length === 0 ? (
-                  <p className="empty-area">No hay colaboradores asignados aquí.</p>
-                ) : (
-                  <div className="collaborators-list">
-                    {area.colaboradores.map((collab) => (
-                      <div key={collab.id} className="collaborator-row">
-                        <div className="collaborator-info">
-                          {collab.photo && <img src={collab.photo} alt={collab.name} className="collaborator-photo" />}
-                          <div className="collaborator-details">
-                            <span className="collaborator-id">ID {collab.id}</span>
-                            <strong>{collab.name}</strong>
-                            {collab.role && <span className="collaborator-role">{collab.role}</span>}
-                          </div>
-                        </div>
-                        <div className="attendance-buttons">
-                          <button type="button" className="btn btn-entry" onClick={() => handleAttendance(collab, "Entrada")}>Entrada</button>
-                          <button type="button" className="btn btn-exit" onClick={() => handleAttendance(collab, "Salida")}>Salida</button>
-                          <button type="button" className="btn btn-absence" onClick={() => handleOpenAbsence(collab)}>Inasistencia</button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </article>
-            ))}
-          </section>
-        )}
-
-        {unassignedCollaborators.length > 0 && (
-          <div className= "no-asignados">
-          <h3>Colaboradores sin área asignada</h3>
-          <section className="sin-area">
-            <div className="lista-colaboradores">
-              {unassignedCollaborators.map((collab) => (
+            {colaboradoresEntradaPendiente.length === 0 ? (
+              <p className="empty-state">Todos los colaboradores ya registraron entrada.</p>
+            ) : (
+              colaboradoresEntradaPendiente.map(collab => (
                 <div key={collab.id} className="collaborator-row">
                   <div className="collaborator-info">
-                    {collab.photo && <img src={collab.photo} alt={collab.name} className="collaborator-photo" />}
+                    {collab.photo && <img src={collab.photo} className="collaborator-photo" />}
                     <div className="collaborator-details">
-                      <span className="collaborator-id">ID {collab.id}</span>
                       <strong>{collab.name}</strong>
-                      {collab.role && <span className="collaborator-role">{collab.role}</span>}
+                      <span>ID {collab.id}</span>
                     </div>
                   </div>
+
                   <div className="attendance-buttons">
-                    <button type="button" className="btn btn-entry" onClick={() => handleAttendance(collab, "Entrada")}>Entrada</button>
-                    <button type="button" className="btn btn-exit" onClick={() => handleAttendance(collab, "Salida")}>Salida</button>
-                    <button type="button" className="btn btn-absence" onClick={() => handleOpenAbsence(collab)}>Inasistencia</button>
+                    <button className="btn btn-entry" onClick={() => handleAttendance(collab, "Entrada")}>
+                      Registrar Entrada
+                    </button>
+
+                    <button className="btn btn-ausente" onClick={() => handleOpenAbsence(collab)}>
+                      Inasistencia
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              ))
+            )}
           </section>
-        </div>
         )}
+
+        {/* ============================
+            SECCIÓN 2: SALIDAS
+        ============================ */}
+        {tab === "salidas" && (
+          <section className="asistencia-section">
+            <h3>Registrar Salidas</h3>
+
+            {colaboradoresSalidaPendiente.length === 0 ? (
+              <p className="empty-state">No hay colaboradores pendientes por salida.</p>
+            ) : (
+              colaboradoresSalidaPendiente.map(collab => (
+                <div key={collab.id} className="collaborator-row">
+                  <div className="collaborator-info">
+                    {collab.photo && <img src={collab.photo} className="collaborator-photo" />}
+                    <div className="collaborator-details">
+                      <strong>{collab.name}</strong>
+                      <span>ID {collab.id}</span>
+                    </div>
+                  </div>
+
+                  <div className="attendance-buttons">
+                    <button className="btn btn-exit" onClick={() => handleAttendance(collab, "Salida")}>
+                      Registrar Salida
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        )}
+
+        {/* ============================
+            SECCIÓN 3: INASISTENCIAS
+        ============================ */}
+        {tab === "inasistencias" && (
+          <section className="asistencia-section">
+            <h3>Inasistencias Registradas</h3>
+
+            {colaboradoresInasistentes.length === 0 ? (
+              <p className="empty-state">No hay inasistencias registradas hoy.</p>
+            ) : (
+              colaboradoresInasistentes.map(collab => (
+                <div key={collab.id} className="collaborator-row">
+                  <div className="collaborator-info">
+                    {collab.photo && <img src={collab.photo} className="collaborator-photo" />}
+                    <div className="collaborator-details">
+                      <strong>{collab.name}</strong>
+                      <span>ID {collab.id}</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        )}
+
       </main>
 
+      {/* MODAL DE INASISTENCIA */}
       {absenceModal.visible && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <div className="modal-header">
+            <div className="header-inasistensia">
               <h3>Registrar inasistencia</h3>
               <button className="modal-close" onClick={closeModal}>&times;</button>
             </div>
             <p>
               Colaborador: <strong>{absenceModal.collaborator.name}</strong>
             </p>
-            <form className="absence-form" onSubmit={handleSubmitAbsence}>
+            <div className="cuerpo-formulario">
+            <form className="ausente-form" onSubmit={handleSubmitAbsence}>
               <label>
                 Motivo de la inasistencia
-                <textarea value={absenceReason} onChange={(e) => setAbsenceReason(e.target.value)} placeholder="Describe el motivo" />
+                <textarea
+                  value={absenceReason}
+                  onChange={(e) => setAbsenceReason(e.target.value)}
+                  placeholder="Describe el motivo"
+                />
               </label>
+
               <label>
                 Soporte (PDF)
                 <input type="file" accept="application/pdf" onChange={handleSupportFile} />
               </label>
-              {absenceSupport && <p className="support-file">Archivo seleccionado: {absenceSupport.name}</p>}
+
+              {absenceSupport && (
+                <p className="support-file">Archivo seleccionado: {absenceSupport.name}</p>
+              )}
+
               <div className="modal-actions">
-                <button type="button" className="btn btn-cancel" onClick={closeModal}>Cancelar</button>
-                <button type="submit" className="btn btn-save">Guardar inasistencia</button>
+                <button type="button" className="btn btn-cancel" onClick={closeModal}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn btn-save">
+                  Guardar inasistencia
+                </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}

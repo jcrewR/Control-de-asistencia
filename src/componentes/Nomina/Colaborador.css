@@ -1,0 +1,180 @@
+/* ============================
+   OVERLAY OSCURO
+============================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+/* ============================
+   VENTANA DEL MODAL
+============================ */
+.modal-window {
+  background: #fff;
+  width: 600px; /* más ancho para grid */
+  max-width: 95%;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  animation: modalFade 0.25s ease-out;
+  overflow: hidden;
+}
+
+/* Animación suave */
+@keyframes modalFade {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.botones-arriba {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end; 
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+
+/* ============================
+   ENCABEZADO DEL MODAL
+============================ */
+.modal-header {
+  background:var(--degradado-header);
+  color: white;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+    color:#fff;
+  margin: 0;
+  font-size: 2rem;
+}
+
+.close-btn {
+    width: 30%;
+    margin:5px;
+  background: transparent;
+  border: none;
+  color: whitesmoke;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.close-btn:hover {
+  background: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
+  transform: scale(1.2);
+}
+
+/* ============================
+   CUERPO DEL MODAL (GRID)
+============================ */
+.modal-body {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* 2 columnas */
+  gap: 18px;
+}
+
+/* Campos que deben ocupar toda la fila */
+.modal-body textarea,
+.modal-body .full {
+  grid-column: span 2;
+}
+
+.modal-body label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #333;
+}
+
+.modal-body input,
+.modal-body select,
+.modal-body textarea {
+  width: 90%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cfcfcf;
+  font-size: 15px;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.modal-body input:focus,
+.modal-body select:focus,
+.modal-body textarea:focus {
+  border-color: #063992;
+}
+
+.modal-body textarea {
+  resize: 80%;
+  height: auto;
+}
+
+/* Vista previa de foto */
+.preview-photo {
+  width: 130px;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  margin-top: 8px;
+}
+
+/* ============================
+   PIE DEL MODAL
+============================ */
+.modal-footer {
+  padding: 14px 18px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: #f5f5f5;
+  border-top: 1px solid #e0e0e0;
+}
+
+.btn-primary {
+  width: 60%;
+  background: #063992;
+  color: white;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-primary:hover {
+  background: #052a6e;
+}
+
+.btn-cancel {
+  width: 20%;
+  background: #576274;
+  color: white;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-cancel:hover {
+  background: #8f8f8f;
+}

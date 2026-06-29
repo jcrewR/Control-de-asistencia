@@ -1,0 +1,107 @@
+.contenedor{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.recupera{
+  background: rgba(247, 247, 248, 0.452);
+  width: 95%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  align-items: center;
+  border:none;
+  padding-bottom: 40px;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+.recuperar{
+    width: 95%; 
+    display: flex;
+    padding: 5px;  
+    flex-direction: column;
+    gap: 18px;
+    align-items: center
+}
+
+input{
+    width: 85%;
+    padding: 5px;
+    border-radius: 10px;
+    border:none;
+    height: 20px;
+}
+button{
+    width: 50%;
+    background: #1456a8;
+    color: #fff;
+    padding: 7px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.25s ease;
+}
+
+button:hover {
+  background: #1e3f63;
+}
+
+.Crear{
+  padding: 10px;
+  background: rgba(247, 247, 248, 0.452);
+  padding: 25px 30px;
+  max-width: 200px;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+.Crear h2 {
+  text-align: center;
+  color: #2c5282;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+.datos{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 95%
+}
+.Crear input {
+    height: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #bfc7d1;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  transition: border-color 0.2s ease;
+}
+
+.Crear input:focus {
+  border-color: #2c5282;
+  outline: none;
+}
+
+.Crear button {
+  background: #2c5282;
+  width: 60%;
+  color: #fff;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background 0.25s ease;
+}
+
+.Crear button:hover {
+  background: #1e3f63;
+}

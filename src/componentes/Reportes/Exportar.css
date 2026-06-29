@@ -1,0 +1,74 @@
+.exportar-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.exportar-card,
+.exportar-detalle-card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: 1px solid #e5e5e5;
+}
+
+.exportar-titulo {
+  margin-bottom: 15px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+}
+
+.exportar-acciones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-exportar {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: #fff;
+  transition: 0.2s;
+}
+
+.btn-exportar.pdf {
+  background: #d9534f;
+}
+
+.btn-exportar.excel {
+  background: #5cb85c;
+}
+
+.btn-exportar:hover {
+  opacity: 0.85;
+}
+
+.btn-eliminar-todo {
+  background: #b52b2b;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-eliminar-todo:hover {
+  opacity: 0.85;
+}
+
+.exportar-detalle-info p {
+  margin: 6px 0;
+  font-size: 15px;
+}
+
+.exportar-label {
+  font-weight: 600;
+  color: #444;
+}

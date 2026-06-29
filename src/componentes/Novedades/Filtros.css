@@ -1,0 +1,36 @@
+.novedades-filters {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 25px auto;
+  width: 100%;
+  max-width: 900px;
+}
+
+
+.novedades-filters input,
+.novedades-filters select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  flex: 1;
+}
+
+.btn-agregar-novedad {
+  width: 20%;
+  background: #1976d2;
+  color: white;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-agregar-novedad:hover {
+  background: #125ea8;
+}

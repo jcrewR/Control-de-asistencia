@@ -1,0 +1,35 @@
+.contenedor-cambiar-pass {
+  max-width: 400px;
+  margin: 60px auto;
+  padding: 25px;
+  background:var(--color-fondo);
+  border-radius: 10px;
+  box-shadow: var(--sombra-azul);
+  text-align: center;
+}
+
+.form-cambiar-pass {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-cambiar-pass input {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.btn-guardar-pass {
+  padding: 10px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.error-pass {
+  color: red;
+  font-size: 14px;
+}

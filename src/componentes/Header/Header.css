@@ -1,5 +1,5 @@
-/* Estilos para Encabezado reutilizable */
-.encabezado-aplicación {
+/* HEADER GENERAL */
+.app-header {
   position: fixed;
   top: 0;
   left: 0;
@@ -7,106 +7,194 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px;
-  background: linear-gradient(90deg, #467fbc, #2c5282);
-  color: #fff;
+  padding: 14px 26px;
+  background: var(--degradado-header); /* ← tu degradado intacto */
+  color: white;
   z-index: 999;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(6px);
+  box-shadow:var(--sombra-azul);
+  transition: background 0.3s ease;
 }
 
-.encabezado-aplicación .marca {
-  font-weight: 700;
-  font-size: 1.2rem;
+.app-header .brand {
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: 1px;
+  user-select: none;
+  transition: opacity 0.2s ease;
 }
 
-.navegación-principal {
+.app-header .brand:hover {
+  opacity: 0.85;  
+  transform: scale(1.1);
+}
+
+/* NAV DESKTOP */
+.main-nav {
+  align-items: center;
   list-style: none;
   display: flex;
-  gap: 16px;
+  gap: 18px;
   margin: 0;
   padding: 0;
-}
+ }
 
-.navegación-principal li a {
-  color: rgba(255, 255, 255, 0.95);
+.main-nav li a {
+  padding: 10px 14px;
+  color: white;
   text-decoration: none;
-  transition: color 0.2s;
+  border-radius: 12px;
+  font-weight: 500;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
 }
 
-.navegación-principal li a:hover {
-  color: #357ee5;
-  background: rgba(228, 234, 241, 0.845);
-  padding: 4px 8px;
-  border-radius: 20px;
-
+.main-nav li a:hover {
+  background: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
 }
 
-.navegación-principal li.activa a {
-  font-weight: 400;
-  text-decoration:none;
-  color: #032380;
-  background: rgb(238, 241, 245);
-  padding: 4px 8px;
-  border-radius: 20px
+.main-nav li.active a {
+  background: white;
+  color: #3968e1;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
-.botón-menú {
+/* BOTÓN HAMBURGUESA */
+.menu-toggle {
   background: transparent;
   border: 0;
-  color: #fff;
-  font-size: 1rem;
+  color: white;
+  font-size: 1.8rem;
   cursor: pointer;
   display: none;
+  transition: transform 0.3s ease;
 }
 
-.menú-móvil {
+.menu-toggle.open {
+  transform: rotate(90deg);
+}
+
+/* MENÚ MÓVIL */
+.mobile-menu {
   display: none;
 }
 
-.menú-móvil.mostrar {
+.mobile-menu.show {
   display: block;
-  background: #0888f7;
-  color: #1756d5;
-  padding: 12px;
-  border-radius: 20px;
+  background: rgba(255,255,255,0.95);
+  color: #1a202c;
+  padding: 14px;
+  border-radius: 12px;
   position: absolute;
-  top: 20px;
+  top: 60px;
   right: 20px;
   left: 20px;
-  max-height: calc(80vh - 80px);
-  max-width: 95vw;
+  max-height: calc(100vh - 90px);
   overflow-y: auto;
-  box-shadow: 2px 2px 4px 6px rgba(11, 11, 11, 0.659);
-  z-index: 100;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  backdrop-filter: blur(8px);
+  animation: fadeIn 0.25s ease;
 }
 
-.menú-móvil ul {
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mobile-menu ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.menú-móvil li {
-  padding: 5px 0;
+.mobile-menu li {
+  padding: 10px 0;
 }
 
-.menú-móvil li a {
-  color: #1c1d1e;
+.mobile-menu li a {
+  color: #1a202c;
   text-decoration: none;
   display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
 }
 
-.menú-móvil li a:hover {
-  font-weight: 700;
+.mobile-menu li a:hover {
+  background: rgba(0,0,0,0.08);
+  font-weight: 600;
 }
 
-/* Responsive */
+/* RESPONSIVE */
 @media (max-width: 768px) {
-  .navegación-principal {
+  .main-nav {
     display: none;
   }
 
-  .botón-menú {
+  .menu-toggle {
     display: block;
   }
+}
+
+/* USUARIO HEADER */
+.usuario-header {
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 8px;
+  transition: background 0.25s ease, transform 0.15s ease;
+}
+
+.usuario-header:hover {  
+  background: rgba(255,255,255,0.22);
+  transform: translateY(-2px);
+}
+
+.avatar-usuario {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.usuario-header:hover .avatar-usuario {
+  filter: brightness(1.15);
+  transform: scale(1.05);
+}
+
+/* MENÚ USUARIO (GLASS UI) */
+.menu-usuario {
+  position: absolute;
+  top: 92px;
+  right: 20px;
+  background:var(--degradado-header);
+  backdrop-filter: blur(12px);
+  color: white;
+  border-radius: 14px;
+  box-shadow:var(--sombra-azul);
+  padding: 10px 0;
+  width: 200px;
+  animation: fadeIn 0.25s ease;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+.menu-usuario button {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 12px 18px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 15px;
+  color: white;
+  transition: background 0.2s ease, padding-left 0.2s ease;
+}
+
+.menu-usuario button:hover {
+  background: rgba(255,255,255,0.18);
+  padding-left: 22px;
 }

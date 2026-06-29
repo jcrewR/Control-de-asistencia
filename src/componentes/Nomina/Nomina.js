@@ -1,73 +1,85 @@
 import React, { useState, useEffect } from "react";
 import Header from "../Header/Header";
-import ColaboradorForm from "./Colaborador";
+import Footer from "../Header/Footer";
+import NominaColaboradores from "./NominaColaboradores";
+import Colaborador from "./Colaborador";
+import Area from "./Area";
+import NominaTurnos from "./Turnos";
+
 import "./Nomina.css";
 
 function Nomina() {
 
+  // ============================================================
+  // 🔹 CARGA DE COLABORADORES
+  // ============================================================
   const [colaboradores, setColaboradores] = useState(() => {
     try {
       const raw = localStorage.getItem("colaboradores");
-      return raw ? JSON.parse(raw) : [
-        { id: 1, name: "María López", role: "Administrativa", areaId: 2 },
-        { id: 2, name: "Juan Pérez", role: "Recepcionista", areaId: 1 },
-      ];
-    } catch (e) {
+      if (!raw) return [];
+
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error("colaboradores no es array");
+
+      const ok = parsed.every(
+        (c) =>
+          c &&
+          (c.id !== undefined && c.id !== null) &&
+          ((c.documento || "").trim() || (c.name || "").trim())
+      );
+      if (!ok) throw new Error("colaboradores con estructura inválida");
+
+      return parsed;
+    } catch {
+      localStorage.removeItem("colaboradores");
       return [];
     }
   });
 
-  const [areas] = useState(() => {
+  // ============================================================
+  // 🔹 CARGA DE ÁREAS
+  // ============================================================
+  const [areas, setAreas] = useState(() => {
     try {
       const raw = localStorage.getItem("areas");
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) {
+      if (!raw) return [];
+
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error("areas no es array");
+
+      const ok = parsed.every(
+        (a) =>
+          a &&
+          (a.id !== undefined && a.id !== null) &&
+          (a.nombre || "").trim()
+      );
+      if (!ok) throw new Error("areas con estructura inválida");
+
+      return parsed.map((a) => ({
+        ...a,
+        color: a.color || "#3b82f6",
+      }));
+    } catch {
+      localStorage.removeItem("areas");
       return [];
     }
   });
 
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [deleteModal, setDeleteModal] = useState({ visible: false, collaborator: null });
-  const [searchTerm, setSearchTerm] = useState("");
-  const [name, setName] = useState("");
-  const [documento, setDocumento] = useState("");
-  const [role, setRole] = useState("");
-  const [genero, setGenero] = useState("");
-  const [areaId, setAreaId] = useState(areas.length ? String(areas[0].id) : "");
-  const [photo, setPhoto] = useState(null);
+  // ============================================================
+  // 🔹 PESTAÑAS INTERNAS
+  // ============================================================
+  const [tab, setTab] = useState("colaboradores");
 
-  function resetForm() {
-    setName("");
-    setDocumento("");
-    setRole("");
-    setGenero("");
-    setAreaId(areas.length ? String(areas[0].id) : "");
-    setPhoto(null);
-    setEditingId(null);
-    setShowForm(false);
-  }
+  const [searchArea, setSearchArea] = useState("");
 
-  function handlePhotoChange(e) {
-    const file = e.target.files[0];
-    if (!file) {
-      setPhoto(null);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => setPhoto(reader.result);
-    reader.readAsDataURL(file);
-  }
+  const [modalColaborador, setModalColaborador] = useState(false);
+  const [modalArea, setModalArea] = useState(false);
 
-  function getInitials(text) {
-    return text
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0].toUpperCase())
-      .join("");
-  }
+  const [confirmDelete, setConfirmDelete] = useState(null);
 
+  // ============================================================
+  // 🔹 GUARDAR CAMBIOS EN LOCALSTORAGE
+  // ============================================================
   useEffect(() => {
     localStorage.setItem("colaboradores", JSON.stringify(colaboradores));
   }, [colaboradores]);
@@ -76,183 +88,267 @@ function Nomina() {
     localStorage.setItem("areas", JSON.stringify(areas));
   }, [areas]);
 
-  function handleFormFieldChange(field, value) {
-    if (field === "documento") setDocumento(value);
-    if (field === "name") setName(value);
-    if (field === "role") setRole(value);
-    if (field === "genero") setGenero(value);
-    if (field === "areaId") setAreaId(value);
+  // ============================================================
+  // 🔹 UTILIDADES DE ÁREAS
+  // ============================================================
+  function getAreaName(id) {
+    const areaId = id === null || id === undefined ? id : String(id);
+    const a = areas.find((x) => String(x.id) === areaId);
+    return a ? a.nombre : "Sin asignar";
   }
 
-  function addColaborador(e) {
-    e.preventDefault();
-    if (!name.trim() || !documento.trim()) {
-      window.alert("Debes completar el nombre y el documento.");
-      return;
-    }
+  function getAreaStats(areaId) {
+    const miembros = colaboradores.filter((c) => c.areaId === areaId);
 
-    const documentNumber = documento.trim();
-    const duplicate = colaboradores.some(
-      (c) => String(c.id) === documentNumber && String(c.id) !== String(editingId)
-    );
-
-    if (duplicate) {
-      window.alert("Ya existe un colaborador con ese documento.");
-      return;
-    }
-
-    const collaboratorPayload = {
-      id: documentNumber,
-      documento: documentNumber,
-      name: name.trim(),
-      role: role.trim(),
-      genero:genero.trim(),
-      areaId: areaId ? Number(areaId) : null,
-      photo,
+    return {
+      total: miembros.length,
+      hombres: miembros.filter((c) => c.genero === "Masculino").length,
+      mujeres: miembros.filter((c) => c.genero === "Femenino").length,
+      otros: miembros.filter((c) => c.genero === "Otro").length,
+      miembros
     };
-
-    if (editingId) {
-      const updated = colaboradores.map((c) =>
-        String(c.id) === String(editingId) ? { ...c, ...collaboratorPayload } : c
-      );
-      setColaboradores(updated);
-    } else {
-      setColaboradores([collaboratorPayload, ...colaboradores]);
-    }
-
-    resetForm();
   }
 
-  function removeColaborador(id, name) {
-    setDeleteModal({ visible: true, collaborator: { id, name } });
+  // ============================================================
+  // 🔹 ASIGNAR / QUITAR COLABORADOR DE ÁREA
+  // ============================================================
+  function asignarColaborador(areaId, colaboradorId) {
+    setColaboradores(prev =>
+      prev.map(c =>
+        c.id === colaboradorId ? { ...c, areaId } : c
+      )
+    );
   }
 
-  function confirmRemove() {
-    const updated = colaboradores.filter((c) => String(c.id) !== String(deleteModal.collaborator.id));
-    setColaboradores(updated);
-    setDeleteModal({ visible: false, collaborator: null });
+  function quitarColaborador(colaboradorId) {
+    setColaboradores(prev =>
+      prev.map(c =>
+        c.id === colaboradorId ? { ...c, areaId: null } : c
+      )
+    );
   }
 
-  function cancelDelete() {
-    setDeleteModal({ visible: false, collaborator: null });
-  }
-
-  function areaName(id) {
-    const a = areas.find(x => x.id === id);
-    return a ? a.title : "Sin asignar";
-  }
-
-  function handleEditColaborador(colaborador) {
-    setShowForm(true);
-    setEditingId(colaborador.id);
-    setName(colaborador.name);
-    setDocumento(colaborador.documento ?? String(colaborador.id));
-    setRole(colaborador.role);
-    setGenero(colaborador.genero || "");
-    setAreaId(colaborador.areaId != null ? String(colaborador.areaId) : areas.length ? String(areas[0].id) : "");
-    setPhoto(colaborador.photo || null);
-  }
-
-  const colaboradoresFiltrados = colaboradores.filter((c) =>
-    c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    String(c.documento || c.id).includes(searchTerm)
+  // ============================================================
+  // 🔹 FILTRO DE ÁREAS
+  // ============================================================
+  const areasFiltradas = areas.filter((a) =>
+    (a.nombre || "").toLowerCase().includes(searchArea.toLowerCase())
   );
 
+  // ============================================================
+  // 🔹 ELIMINAR COLABORADOR O ÁREA
+  // ============================================================
+  function eliminarElemento() {
+    if (!confirmDelete) return;
+
+    if (confirmDelete.type === "colaborador") {
+      setColaboradores(colaboradores.filter((c) => c.id !== confirmDelete.id));
+    }
+
+    if (confirmDelete.type === "area") {
+      setAreas(areas.filter((a) => a.id !== confirmDelete.id));
+
+      setColaboradores(
+        colaboradores.map((c) =>
+          c.areaId === confirmDelete.id ? { ...c, areaId: null } : c
+        )
+      );
+    }
+
+    setConfirmDelete(null);
+  }
+
+  // ============================================================
+  // 🔹 RENDER
+  // ============================================================
   return (
-    <div className="página-nómina">
+    <div className="pagina-nomina">
       <Header active="nomina" />
 
-      <main className="contenedor-áreas">
-        <div className="encabezado-áreas">
-          <h2>COLABORADORES</h2>
-          <div>
-            <button className="botón botón-agregar" onClick={() => (showForm ? resetForm() : setShowForm(true))}>
-              {showForm ? "Cancelar" : editingId ? "Editar colaborador" : "Agregar colaborador"}
-            </button>
-          </div>
-        </div>
+      {/* ============================
+          PESTAÑAS INTERNAS
+      ============================ */}
+      <div className="tabs-nomina">
+        <button
+          className={tab === "colaboradores" ? "active" : ""}
+          onClick={() => setTab("colaboradores")}
+        >
+          Colaboradores
+        </button>
 
-        {showForm && (
-          <div className="superposición-modal">
-            <div className="ventana-modal">
-              <div className="encabezado-modal">
-                <h3>{editingId ? "Editar colaborador" : "Agregar colaborador"}</h3>
-                <button className="cerrar-modal" onClick={resetForm}>&times;</button>
-              </div>
-              <ColaboradorForm
-                colaborador={{ documento, name, role, genero, areaId, photo }}
-                areas={areas}
-                onChange={handleFormFieldChange}
-                onPhotoChange={handlePhotoChange}
-                onSubmit={addColaborador}
-                onCancel={resetForm}
-                isEditing={Boolean(editingId)}
-              />
-            </div>
-          </div>
-        )}
+        <button
+          className={tab === "areas" ? "active" : ""}
+          onClick={() => setTab("areas")}
+        >
+          Áreas de trabajo
+        </button>
 
-        <div className="contenedor-búsqueda">
-          <input
-            type="text"
-            className="barra-búsqueda"
-            placeholder="Buscar por nombre o documento..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+        <button
+          className={tab === "turnos" ? "active" : ""}
+          onClick={() => setTab("turnos")}
+        >
+          Turnos / Horarios
+        </button>
+      </div>
+
+      <main className="nomina-contenedor">
+
+        {/* ============================
+            TAB: COLABORADORES
+        ============================ */}
+        {tab === "colaboradores" && (
+          <NominaColaboradores
+            colaboradores={colaboradores}
+            setColaboradores={setColaboradores}
+            areas={areas}
+            getAreaName={getAreaName}
+            setModalColaborador={setModalColaborador}
+            setConfirmDelete={setConfirmDelete}
           />
-        </div>
+        )}
 
-        <section className="cuadrícula-áreas">
-          {colaboradoresFiltrados.length === 0 && <p className="vacío">No hay colaboradores registrados.</p>}
-          {colaboradoresFiltrados.map((c) => (
-            <article key={c.id} className="tarjeta-área">
-              <div className="tarjeta-avatar">
-                {c.photo ? (
-                  <img src={c.photo} alt={c.name} />
-                ) : (
-                  <div className="marcador-avatar">{getInitials(c.name)}</div>
-                )}
-              </div>
+        {/* ============================
+            TAB: ÁREAS
+        ============================ */}
+        {tab === "areas" && (
+          <section className="colaborador-area">
+            <div className="encabezado-bloque">
+              <h2>Áreas de trabajo</h2>
+              <button
+                className="btn-primary"
+                onClick={() => setModalArea(null)}
+              >
+                Agregar área
+              </button>
+            </div>
 
-              <div className="contenido-tarjeta">
-                <h3>{c.name}</h3>
-                <p className="meta">{c.role}</p>
-                <p className="meta">
-                  Documento: <strong>{c.documento ?? c.id}</strong>
-                </p>
-                <p className="meta">
-                  Área: <strong>{areaName(c.areaId)}</strong>
-                </p>
-              </div>
+            <input
+              className="input-busqueda"
+              placeholder="Buscar área"
+              value={searchArea}
+              onChange={(e) => setSearchArea(e.target.value)}
+            />
 
-              <div className="acciones-tarjeta">
-                <button className="botón botón-editar" onClick={() => handleEditColaborador(c)}>
-                  Editar
-                </button>
-                <button className="botón botón-eliminar" onClick={() => removeColaborador(c.id, c.name)}>
-                  Eliminar
-                </button>
-              </div>
-            </article>
-          ))}
-        </section>
+            <div className="grid-areas">
+              {areasFiltradas.map((a) => {
+                const stats = getAreaStats(a.id);
 
-        {deleteModal.visible && (
-          <div className="superposición-modal">
-            <div className="modal-confirmación">
-              <div className="encabezado-modal">
-                <h3>Eliminar colaborador</h3>
-                <button className="cerrar-modal" onClick={cancelDelete}>&times;</button>
-              </div>
-              <p>¿Deseas eliminar a <strong>{deleteModal.collaborator.name}</strong>?</p>
-              <div className="acciones-modal">
-                <button className="botón botón-cancelar" onClick={cancelDelete}>Cancelar</button>
-                <button className="botón botón-eliminar" onClick={confirmRemove}>Eliminar</button>
-              </div>
+                return (
+                  <div key={a.id} className="card-area">
+                    <h3 style={{ color: a.color || "#3b82f6" }}>{a.nombre}</h3>
+
+                    <p><strong>Responsable:</strong> {a.responsable || "No asignado"}</p>
+
+                    <p><strong>Total colaboradores:</strong> {stats.total}</p>
+                    <p>
+                      Hombres: {stats.hombres} | Mujeres: {stats.mujeres} | Otros: {stats.otros}
+                    </p>
+
+                    <p><strong>Integrantes:</strong></p>
+                    <ul>
+                      {stats.miembros.length === 0 && <li>Sin integrantes</li>}
+                      {stats.miembros.map((c) => (
+                        <li key={c.id}>
+                          {c.name}
+                          <button
+                            className="btn-eliminar-mini"
+                            onClick={() => quitarColaborador(c.id)}
+                          >
+                            Quitar
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* SELECT PARA ASIGNAR COLABORADORES */}
+                    <select
+                      className="asignacion"
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          asignarColaborador(a.id, Number(e.target.value));
+                          e.target.value = "";
+                        }
+                      }}
+                    >
+                      <option value="">Asignar colaborador...</option>
+
+                      {colaboradores
+                        .filter(c => !c.areaId)
+                        .map(c => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </select>
+
+                    <div className="acciones-supervisor">
+                      <button
+                        className="btn-editar"
+                        onClick={() => setModalArea(a)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        className="btn-eliminar"
+                        onClick={() =>
+                          setConfirmDelete({ type: "area", id: a.id })
+                        }
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ============================
+            TAB: TURNOS / HORARIOS
+        ============================ */}
+        {tab === "turnos" && (
+          <section className="colaborador-area">
+            <NominaTurnos />
+          </section>
+        )}
+
+      </main>
+
+      {/* ============================
+          MODALES
+      ============================ */}
+      {modalColaborador !== false && (
+        <Colaborador
+          onClose={() => setModalColaborador(false)}
+          onSave={setColaboradores}
+          colaboradores={colaboradores}
+          editing={modalColaborador}
+        />
+      )}
+
+      {modalArea !== false && (
+        <Area
+          onClose={() => setModalArea(false)}
+          onSave={setAreas}
+          areas={areas}
+          editing={modalArea}
+        />
+      )}
+
+      {confirmDelete && (
+        <div className="modal-confirm">
+          <div className="confirm-box">
+            <p>¿Seguro que deseas eliminar este elemento?</p>
+            <div className="seguro">
+              <button onClick={() => setConfirmDelete(null)}>Cancelar</button>
+              <button onClick={eliminarElemento}>Eliminar</button>
             </div>
           </div>
-        )}
-      </main>
+        </div>
+      )}
+
+      <Footer />
     </div>
   );
 }

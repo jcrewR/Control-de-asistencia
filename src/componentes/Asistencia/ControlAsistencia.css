@@ -1,76 +1,331 @@
-.asistencia-page{min-height:100vh;background:#f7fafc;padding-top:64px;padding-bottom:32px;background:none}
-.asistencia-container{max-width:90vw;margin:0 auto;padding:0 16px;background:none}
-.asistencia-header{margin-bottom:24px}
-.asistencia-header h2{margin:0 0 8px 0;color:#1a202c;font-size:1.5rem}
-.asistencia-header p{margin:0;color:#4a5568;font-size:0.95rem}
-.status-message{background:#2f855a;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 6px 18px rgba(45, 55, 72, 0.08);margin-bottom:20px}
-.empty-state{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;text-align:center;color:#4a5568}
-
-.search-container{margin-bottom:20px}
-.search-bar{width:100%;max-width:400px;padding:10px 14px;border:1px solid #cbd5e0;border-radius:20px;font-size:0.95rem;background:#fff}
-.search-bar::placeholder{color:#a0aec0}
-
-.asistencia-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.area-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 16px rgba(15,23,42,0.3)}
-.area-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.area-card-header h3{margin:0;font-size:1.1rem;color:#1a202c}
-.area-card-header p{margin:0;color:#718096;font-size:0.9rem}
-.area-count{font-size:0.85rem;color:#fff;background:#2b6cb0;padding:4px 12px;border-radius:999px;white-space:nowrap}
-
-.empty-area{margin:0;color:#718096;font-style:italic}
-
-.collaborators-list{display:flex;flex-direction:column;gap:10px}
-.collaborator-row{display:flex;flex-direction:column;gap:10px;padding:12px;background:rgba(176, 174, 174, 0.8);border:1px solid #e2e8f0;border-radius:10px;transition:transform .15s ease,box-shadow .15s ease}
-.collaborator-row:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(15,23,42,0.08)}
-
-.collaborator-info{display:flex;align-items:center;gap:12px;justify-content:space-between}
-.collaborator-photo{width:50px;height:50px;border-radius:50%;object-fit:cover;flex-shrink:0}
-.collaborator-details{display:flex;flex-direction:column;gap:2px;flex:1}
-.collaborator-id{display:none}
-.collaborator-details strong{font-size:0.95rem;color:#1a202c}
-.collaborator-role{font-size:0.85rem;color:#4a5568}
-
-.attendance-buttons{display:flex;flex-wrap:wrap;gap:6px}
-.btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-size:0.85rem;font-weight:500;transition:transform .15s ease,box-shadow .15s ease}
-.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(66,153,225,0.16)}
-.btn-entry{background:#2b6cb0;color:#fff}
-.btn-entry:hover{background:#1e4d8b}
-.btn-exit{background:#dd6b20;color:#fff}
-.btn-exit:hover{background:#c05a1b}
-.btn-absence{background:#e53e3e;color:#fff}
-.btn-absence:hover{background:#c53030}
-.btn-save{background:#2f855a;color:#fff}
-.btn-cancel{background:#a0aec0;color:#1a202c}
-
-.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
-.modal-content{width:100%;max-width:520px;background:#fff;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,0.2)}
-.modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.modal-header h3{margin:0;color:#1a202c}
-.modal-close{background:transparent;border:0;font-size:1.6rem;color:#4a5568;cursor:pointer}
-.absence-form{display:grid;gap:16px}
-.absence-form label{display:flex;flex-direction:column;gap:8px;color:#4a5568;font-size:0.95rem}
-.absence-form textarea{min-height:100px;padding:12px;border:1px solid #cbd5e0;border-radius:12px;background:#f7fafc;resize:vertical;font-family:inherit}
-.absence-form input[type=file]{padding:0.7rem 0.9rem;border:1px solid #cbd5e0;border-radius:10px;background:#fff}
-.support-file{margin:0;color:#2d3748;font-size:0.95rem}
-.modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-
-.lista-colaboradores{display:grid;grid-template-columns:repeat(4,1fr);padding:16px;background:#fff;border:none;border-radius:16px;box-shadow:0 24px 60px rgba(60, 109, 225, 0.43)}
-.sin-area h3{margin:0 0 12px 0;color:#1a202c}
-
-@media (max-width:1200px){
-  .asistencia-grid{grid-template-columns:repeat(3,1fr)}
-  .search-container{width:85vw;max-width:none}
-  .search-bar{width:90%}
+/* ================================
+   CONTENEDOR GENERAL
+================================ */
+.asistencia-page {
+  width: 95vw;
+  padding-top: 90px; /* espacio por el header fijo */
+  min-height: 100vh;
+  background:none;
+  font-family: "narrow", sans-serif;
+  color:var(--color-texto)
 }
 
-@media (max-width:768px){
-  .asistencia-grid{grid-template-columns:repeat(2,1fr)}
-  .search-container{width:85vw;max-width:none}
-  .search-bar{width:90%}
+.asistencia-container {
+  width: 90%;
+  max-width: 1100px;
+  margin: auto;
 }
 
-@media (max-width:480px){
-  .asistencia-grid{grid-template-columns:1fr}
-  .search-container{width:85vw;max-width:none}
-  .search-bar{width:90%}
+/* ================================
+   TÍTULO
+================================ */
+.asistencia-header h2 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color:var(--color-titulos);
+}
+
+.asistencia-header p {
+  margin: 4px 0 20px 0;
+  color: #4a5568;
+}
+
+/* ================================
+   BUSCADOR
+================================ */
+.search-container {
+  margin: 10px 0 20px 0;
+}
+
+.search-bar {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e0;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.search-bar:focus {
+  outline: none;
+  border-color: #4c6fff;
+  box-shadow: 0 0 0 3px rgba(76, 111, 255, 0.25);
+}
+
+/* ================================
+   PESTAÑAS
+================================ */
+.tabs-asistencia {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 6px;
+}
+
+.tabs-asistencia button {
+  background:white;
+  border: none;
+  padding: 10px 18px;
+  font-size: 15px;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  color: #4a5568;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.tabs-asistencia button:hover {
+  background: #edf2f7;
+}
+
+.tabs-asistencia button.active {
+  background: #2b6cb0;
+  color: white;
+  border-color: #2b6cb0;
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.6)
+}
+
+/* ================================
+   SECCIONES
+================================ */
+.asistencia-section {
+  background:none;
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  animation: fadeIn 0.25s ease;
+}
+
+.asistencia-section h3 {
+  margin: 0 0 15px 0;
+  font-size: 1.4rem;
+  color: #1a202c;
+  font-weight: 700;
+}
+
+/* Animación suave */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================================
+   TARJETAS DE COLABORADORES
+================================ */
+.collaborator-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background:var(--color-fondo);
+  box-shadow:var(--sombra-azul);
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.collaborator-row:hover {
+  background: #edf2f7;
+  transform: translateY(-2px);
+}
+
+.collaborator-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.collaborator-photo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #cbd5e0;
+}
+
+.collaborator-details strong {
+  font-size: 1rem;
+  color: #2d3748;
+}
+
+.collaborator-id,
+.collaborator-role {
+  font-size: 0.8rem;
+  color: #718096;
+}
+
+/* ================================
+   BOTONES
+================================ */
+.attendance-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+/* Entrada */
+.btn-entry {
+  background: #48bb78;
+  color: white;
+}
+
+.btn-entry:hover {
+  background: #38a169;
+}
+
+/* Salida */
+.btn-exit {
+  width: 100%;
+  background: #4299e1;
+  color: white;
+}
+
+.btn-exit:hover {
+  background: #3182ce;
+}
+
+/* Inasistencia */
+.btn-ausente {
+  background: #ed8936;
+  color: white;
+}
+
+.btn-ausente:hover {
+  background: #dd6b20;
+}
+
+/* ================================
+   ESTADOS VACÍOS
+================================ */
+.empty-state {
+  padding: 20px;
+  text-align: center;
+  color: #718096;
+  font-size: 0.95rem;
+}
+
+/* ================================
+   MODAL
+================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  animation: fadeIn 0.25s ease;
+  overflow: hidden
+}
+
+
+.header-inasistensia {
+  background: var(--degradado-header);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  margin: 0;
+  border-radius: 14px 14px 0 0
+}
+
+.header-inasistensia h3{
+  font-size: 2rem;
+  color: white;
+  margin: 0;
+}
+
+.cuerpo-formilario{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 20px;
+}
+
+.modal-close {
+  background:var(--color-fondo);
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: white;
+}
+
+.ausente-form label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.ausente-form textarea {
+  width: 80%;
+  height: 80px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e0;
+  margin-top: 6px;
+}
+
+.support-file {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #4a5568;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.btn-cancel {
+  background: #e2e8f0;
+  color: #2d3748;
+}
+
+.btn-cancel:hover {
+  background: #cbd5e0;
+}
+
+.btn-save {
+  background: #2b6cb0;
+  color: white;
+}
+
+.btn-save:hover {
+  background: #2c5282;
+}
+.ausente-form{
+  width: 95%;
+  height: 85%;
+  padding: 10px;
 }
