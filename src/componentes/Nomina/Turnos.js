@@ -6,7 +6,7 @@ function Turnos() {
   // ============================================================
   // 🔹 CARGA DE ÁREAS
   // ============================================================
-  const [areas, setAreas] = useState(() => {
+  const [areas] = useState(() => {
     try {
       const raw = localStorage.getItem("areas");
       return raw ? JSON.parse(raw) : [];
@@ -18,7 +18,7 @@ function Turnos() {
   // ============================================================
   // 🔹 CARGA DE COLABORADORES
   // ============================================================
-  const [colaboradores, setColaboradores] = useState(() => {
+  const [colaboradores] = useState(() => {
     try {
       const raw = localStorage.getItem("colaboradores");
       return raw ? JSON.parse(raw) : [];
@@ -76,11 +76,6 @@ function Turnos() {
   const getAreaName = (id) => {
     const a = areas.find((x) => String(x.id) === String(id));
     return a ? a.nombre : "Sin asignar";
-  };
-
-  const getTurnoName = (id) => {
-    const turno = turnoById.get(String(id));
-    return turno ? turno.nombreTurno : "Sin turno";
   };
 
   const obtenerTurnoParaColaborador = (colaborador) => {

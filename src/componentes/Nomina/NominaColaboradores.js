@@ -5,7 +5,6 @@ import "./Nomina.css";
   ============================================================
   COMPONENTE: NominaColaboradores
   ------------------------------------------------------------
-  Este componente maneja:
   ✔ Visualización de tarjetas de colaboradores
   ✔ Búsqueda
   ✔ Mostrar rol, área y turno
@@ -37,7 +36,7 @@ function NominaColaboradores({
   // ============================================================
   // 🔹 CARGA DE TURNOS
   // ============================================================
-  const [turnos, setTurnos] = useState(() => {
+  const [turnos] = useState(() => {
     try {
       const raw = localStorage.getItem("turnos");
       return raw ? JSON.parse(raw) : [];
@@ -49,7 +48,7 @@ function NominaColaboradores({
   // ============================================================
   // 🔹 CARGA DE ASIGNACIONES
   // ============================================================
-  const [turnoAsignadoColaborador, setTurnoAsignadoColaborador] = useState(() => {
+  const [turnoAsignadoColaborador] = useState(() => {
     try {
       const raw = localStorage.getItem("turnoAsignadoColaborador");
       return raw ? JSON.parse(raw) : {};
@@ -58,7 +57,7 @@ function NominaColaboradores({
     }
   });
 
-  const [turnoAsignadoArea, setTurnoAsignadoArea] = useState(() => {
+  const [turnoAsignadoArea] = useState(() => {
     try {
       const raw = localStorage.getItem("turnoAsignadoArea");
       return raw ? JSON.parse(raw) : {};
@@ -126,14 +125,15 @@ function NominaColaboradores({
       <div className="encabezado-bloque">
         <h2>Colaboradores</h2>
         <div className="botones-arriba">
-        <button
-          className="btn-primary"
-          onClick={() => setModalColaborador(null)}
-        >
-          Agregar colaborador
-        </button>
+          <button
+            className="btn-primary"
+            onClick={() => setModalColaborador(null)}
+          >
+            Agregar colaborador
+          </button>
+        </div>
       </div>
-      </div>
+
       {/* BUSCADOR */}
       <input
         className="input-busqueda"

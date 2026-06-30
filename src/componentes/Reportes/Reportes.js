@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, {useMemo, useState } from "react";
 import Header from "../Header/Header";
 import "./Reportes.css";
 
@@ -103,10 +103,10 @@ function Reportes() {
   const usuario = JSON.parse(localStorage.getItem("usuarioActual")) || null;
 
   // Datos base
-  const [areas, setAreas] = useState(() => getData("areas", []));
-  const [colaboradores, setColaboradores] = useState(() => getData("colaboradores", []));
+  const [areas] = useState(() => getData("areas", []));
+  const [colaboradores] = useState(() => getData("colaboradores", []));
   const [attendanceLog, setAttendanceLog] = useState(() => getData("attendanceLog", []));
-  const [novedades, setNovedades] = useState(() => getData("novedades", []));
+  const [novedades] = useState(() => getData("novedades", []));
   const [reportes, setReportes] = useState(() => getData("reportes", []));
 
   // pestaña activa
