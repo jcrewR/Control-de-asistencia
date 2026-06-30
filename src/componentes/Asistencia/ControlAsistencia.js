@@ -4,13 +4,12 @@ import Fecha from "../Home/FechaHora";
 import "./ControlAsistencia.css";
 
 function ControlAsistencia() {
-  const [areas, setAreas] = useState([]);
   const [colaboradores, setColaboradores] = useState([]);
   const [attendanceLog, setAttendanceLog] = useState(() => {
     try {
       const raw = localStorage.getItem("attendanceLog");
       return raw ? JSON.parse(raw) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   });
@@ -21,16 +20,13 @@ function ControlAsistencia() {
   const [statusMessage, setStatusMessage] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // 👉 pestaña activa
   const [tab, setTab] = useState("entradas");
 
   // ============================
-  // CARGAR ÁREAS Y COLABORADORES
+  // CARGAR COLABORADORES
   // ============================
   useEffect(() => {
-    const rawAreas = localStorage.getItem("areas");
     const rawColabs = localStorage.getItem("colaboradores");
-    setAreas(rawAreas ? JSON.parse(rawAreas) : []);
     setColaboradores(rawColabs ? JSON.parse(rawColabs) : []);
   }, []);
 
@@ -158,13 +154,11 @@ function ControlAsistencia() {
 
       <main className="asistencia-container">
 
-        {/* TÍTULO */}
         <div className="asistencia-header">
           <h2>CONTROL DE ASISTENCIA</h2>
           <p>Registra entradas, salidas e inasistencias de forma organizada.</p>
         </div>
 
-        {/* BUSCADOR */}
         <div className="search-container">
           <input
             type="text"
@@ -175,7 +169,6 @@ function ControlAsistencia() {
           />
         </div>
 
-        {/* PESTAÑAS */}
         <div className="tabs-asistencia">
           <button className={tab === "entradas" ? "active" : ""} onClick={() => setTab("entradas")}>
             Entradas
@@ -205,7 +198,16 @@ function ControlAsistencia() {
               colaboradoresEntradaPendiente.map(collab => (
                 <div key={collab.id} className="collaborator-row">
                   <div className="collaborator-info">
-                    {collab.photo && <img src={collab.photo} className="collaborator-photo" />}
+
+                    {/* FOTO O AVATAR */}
+                    {collab.photo ? (
+                      <img src={collab.photo} className="collaborator-photo" alt={collab.name} />
+                    ) : (
+                      <div className="avatar-placeholder">
+                        <span className="avatar-icon">👤</span>
+                      </div>
+                    )}
+
                     <div className="collaborator-details">
                       <strong>{collab.name}</strong>
                       <span>ID {collab.id}</span>
@@ -240,7 +242,15 @@ function ControlAsistencia() {
               colaboradoresSalidaPendiente.map(collab => (
                 <div key={collab.id} className="collaborator-row">
                   <div className="collaborator-info">
-                    {collab.photo && <img src={collab.photo} className="collaborator-photo" />}
+
+                    {collab.photo ? (
+                      <img src={collab.photo} className="collaborator-photo" alt={collab.name} />
+                    ) : (
+                      <div className="avatar-placeholder">
+                        <span className="avatar-icon">👤</span>
+                      </div>
+                    )}
+
                     <div className="collaborator-details">
                       <strong>{collab.name}</strong>
                       <span>ID {collab.id}</span>
@@ -271,7 +281,15 @@ function ControlAsistencia() {
               colaboradoresInasistentes.map(collab => (
                 <div key={collab.id} className="collaborator-row">
                   <div className="collaborator-info">
-                    {collab.photo && <img src={collab.photo} className="collaborator-photo" />}
+
+                    {collab.photo ? (
+                      <img src={collab.photo} className="collaborator-photo" alt={collab.name} />
+                    ) : (
+                      <div className="avatar-placeholder">
+                        <span className="avatar-icon">👤</span>
+                      </div>
+                    )}
+
                     <div className="collaborator-details">
                       <strong>{collab.name}</strong>
                       <span>ID {collab.id}</span>
@@ -297,34 +315,34 @@ function ControlAsistencia() {
               Colaborador: <strong>{absenceModal.collaborator.name}</strong>
             </p>
             <div className="cuerpo-formulario">
-            <form className="ausente-form" onSubmit={handleSubmitAbsence}>
-              <label>
-                Motivo de la inasistencia
-                <textarea
-                  value={absenceReason}
-                  onChange={(e) => setAbsenceReason(e.target.value)}
-                  placeholder="Describe el motivo"
-                />
-              </label>
+              <form className="ausente-form" onSubmit={handleSubmitAbsence}>
+                <label>
+                  Motivo de la inasistencia
+                  <textarea
+                    value={absenceReason}
+                    onChange={(e) => setAbsenceReason(e.target.value)}
+                    placeholder="Describe el motivo"
+                  />
+                </label>
 
-              <label>
-                Soporte (PDF)
-                <input type="file" accept="application/pdf" onChange={handleSupportFile} />
-              </label>
+                <label>
+                  Soporte (PDF)
+                  <input type="file" accept="application/pdf" onChange={handleSupportFile} />
+                </label>
 
-              {absenceSupport && (
-                <p className="support-file">Archivo seleccionado: {absenceSupport.name}</p>
-              )}
+                {absenceSupport && (
+                  <p className="support-file">Archivo seleccionado: {absenceSupport.name}</p>
+                )}
 
-              <div className="modal-actions">
-                <button type="button" className="btn btn-cancel" onClick={closeModal}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn btn-save">
-                  Guardar inasistencia
-                </button>
-              </div>
-            </form>
+                <div className="modal-actions">
+                  <button type="button" className="btn btn-cancel" onClick={closeModal}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn btn-save">
+                    Guardar inasistencia
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>
